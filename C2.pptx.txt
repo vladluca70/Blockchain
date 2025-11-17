@@ -1,0 +1,629 @@
+Blockchain: Foundations and ApplicationsEthereum – The basics
+
+
+
+Dr. Emanuel Onica & Dr. Andrei Arusoaie
+Faculty of Computer Science, Alexandru Ioan Cuza University of Iaşi
+1
+
+Contents
+What is Ethereum?
+
+Accounts and transactions 
+
+Ether and gas 
+
+Blocks in Ethereum
+
+Nodes and networks
+
+
+2/35
+2
+
+What is Ethereum?
+Quick history:
+Initial idea by Vitalik Buterin in 2013 – add programmability support to blockchain
+Launched as a Proof-of-Work based blockchain platform in 2015
+
+Original characteristics similar to majority of PoW blockchains:
+Decentralized – no single point of trust
+Transactions grouped in chained blocks 
+Transparent and immutable blockchain ledger
+Mining (i.e., finding a specific hash value) used for validating new blocks 
+
+First platform classified as part of the Blockchain 2.0 evolution: 
+not limited anymore to currency exchanges
+
+
+
+
+3/35
+
+What is Ethereum?
+
+„The Merge”: transition from Proof-of-Work to Proof-of-Stake 
+finalized in September 2022 
+
+The very very very basic idea in Proof-of-Stake (PoS): validator nodes make a deposit (stake) to gain the right to participate in the new consensus protocol, propose new blocks and gain rewards
+
+High level overview of Ethereum architecture after the Merge: 
+Consensus layer: the PoS consensus logic and block dissemination – the beacon chain
+Coordination provided by a consensus (beacon) clients
+Consensus clients run optionally in tandem with a validator client
+Execution layer: transaction processing and dissemination, state management
+Execution clients provide functionality via a core Ethereum Virtual Machine (EVM)
+Execution layer is coupled with consensus layer: clients interoperate 
+
+
+
+
+
+
+
+
+4/35
+
+What is Ethereum?
+
+The focus in this course - Ethereum basics:
+Mostly related to the execution layer operation
+What a developer of Ethereum backed apps mainly needs to know
+
+First Ethereum specs maintained in yellow paper by Gavin Wood at: https://ethereum.github.io/yellowpaper (currently outdated, still useful for more details of unchanged parts)
+Current execution specs maintained in a Python description at: https://github.com/ethereum/execution-specs
+Specs are constantly updated including significant changes, typically standardized as EIPs - Ethereum Improvement Proposals: https://eips.ethereum.org/  
+
+More about Proof-of-Stake and Ethereum consensus layer in a later course
+
+
+
+
+
+
+5/35
+
+Accounts and transactions
+
+Main novelty compared to previous blockchains: support for programmable transactions
+
+Transactions can trigger custom code execution: essentially a transaction can be considered as a function invocation
+Transactions execution can be affected by implemented conditions
+Functions invoked by transactions can have related logic and are grouped into small programs: smart contracts 
+Main language to code smart contracts: Solidity (more on it in the next lecture)
+Smart contracts can interact between them and be organized as a backend for decentralized applications (DApps)
+
+Ethereum still retains the use of a cryptocurrency: transactions have a cost and can also be simply used for transferring funds 
+The Ethereum currency is named Ether (more on it later). 
+
+
+6/35
+
+Accounts and transactions
+
+Accounts in Ethereum: model users and contracts as entities that interact through transactions
+
+Two main types of accounts:
+Externally owned Accounts (EOA) – associated to users
+A public/private key pair is generated at creation
+The private key is required to initiate transactions 
+Do not have any code associated with them
+Typically used through wallet applications (keys maintenance and connection to network; user operations: contract deployments, transactions initiation)
+Contract accounts – associated to contracts
+Controlled by their contract code
+Cannot initiate transactions except as triggered by received transactions
+
+Each account is identified by a 20 bytes address (40 hexa chars):
+EOAs: address derived from the public key
+Contract accounts: address derived from the contract creator address
+7/35
+
+Accounts and transactions
+
+New in latest Ethereum release – Pectra upgrade (May 2025)
+
+
+
+An EOA can now associate its identity explicitly to a contract:
+The EOA can delegate a smart contract to act on its behalf
+A function call in another contract resulted from the delegated contract bears the delegator EOAs identity (before was the contract’s identity)
+This allows EOA:
+To simplify multiple transaction steps into one in particular scenarios, i.e., approve some spending by a contract, followed by call to contract to spend
+To have its transactions sponsored, i.e., a sponsor EOA can bundle an offline signed transaction of the delegator EOA, and send it to the delegated contract (transactions submission has a price as discussed later)
+Other custom permission schemes
+8/35
+
+Accounts and transactions
+
+Ethereum’ functions like a transactions-based replicated state machine:
+
+A state is maintained both for its users accounts as well as for the contract accounts
+
+The „world state” is formed of all account states and is stored in a backend database (typically leveldb) having a particular tree structure
+
+Only a root hash of this world state is effectively kept in each block 
+
+Executed transactions update the accounts states (and consequently also the root hash) 
+
+
+9/35
+
+Accounts and transactions
+
+Account states information include:
+
+Nonce – the number of transactions initiated for an EoA or the number of other contracts creations for a contract account
+
+Balance – the currency value owned by this account (in Wei, an Ether subdivision)
+
+StorageRoot – the hash of the root node of another tree structure keeping the storage for the account
+
+CodeHash – the hash of the account’s associated code in case of a contract account
+10/35
+
+Accounts and transactions
+
+Several variants of transactions are possible, depending on purpose:
+
+Transactions from EOA and contract accounts to EOAs transferring balance value
+Transactions from EOA and contract accounts to contract accounts, invoking a function and/or transfering balance value
+Transactions from EOA and contract accounts to contract accounts for invoking a function without balance value transfer
+Transactions from EOA and contract accounts for new contracts creation
+
+By definition, any transaction modifies a state and has an execution cost (will come back to this) 
+
+Calls that do not modify a state (i.e., read-only functions or reading a value in a contract) are not considered transactions and are not included in blocks and verified by the network
+
+11/35
+
+Accounts and transactions
+
+Transaction message structure can differ. 
+
+Until EIP-2718 (2020), all transaction messages did include:
+a nonce counting the transactions emitted by the sender account
+info about the cost of transaction (we’ll come back to this)
+destination address
+currency value sent with the transaction (can be zero)
+calldata of a smart contract function (can be empty)
+sender signature information
+
+EIP-2718 introduced typed transactions:
+transaction message starts with an identifier followed by a generic type payload, interpreted according to type
+
+After EIP-2718:
+previous format kept in operation as legacy transactions (type 0x0)
+couple other formats introduced for various purposes, e.g., access lists for cheaper execution (EIP-2930), changes in costs format (EIP-1559), shard blob txs for secondary layers scaling (EIP-4844) delegating EOA identity (EIP-7702)
+new types typically keep included info fields in legacy format
+
+
+
+12/35
+
+Accounts and transactions
+
+Each executed transaction generates a transaction receipt including various information about it:
+
+the initiator account address 
+the address of the destination account (empty in case of new contract construction transactions)
+the balance value transferred with the transaction
+the execution cost of the transaction
+the hash of the transaction
+the number of the block where the transaction was included
+and other logged information about the transaction
+13/35
+
+Accounts and transactions
+
+Who effectively executes the transactions?
+
+The Ethereum Virtual Machine (EVM):
+Resides on each Ethereum node as core part of the execution layer
+Executes the functions invoked by transactions in its own low-level stack-based language – the EVM bytecode
+Smart contracts are developed in high level languages compiled to EVM bytecode
+Most popular high level languages (currently):
+Solidity – focus in following lectures
+Vyper
+
+14/35
+
+Ether and Gas
+Ether (ETH) is the currency of Ethereum having many division units as well as higher denominations. The smallest and most used in practice is Wei (1 ETH = 1018 Wei).
+
+
+
+Name
+Value (in Wei)
+Wei
+1
+100
+Kwei/Ada
+1000
+103
+Mwei/Babbage
+1000000
+106
+Gwei/Shannon
+1000000000
+109
+Microether/Szabo
+1000000000000
+1012
+Milliether/Finney
+1000000000000000
+1015
+Ether (ETH)
+1000000000000000000
+1018
+Kether/Einstein
+1000000000000000000000
+1021
+Mether
+1000000000000000000000000
+1023
+Gether
+1000000000000000000000000000
+1026
+Tether
+1000000000000000000000000000000
+1029
+15/35
+
+Ether and Gas
+Each transaction in Ethereum has a cost. Why?
+The basic answer: to prevent network abuse
+Flooding the network with bogus transactions
+Executing very demanding code might result in DoS (remember that transactions are function invocations)
+Preventing excessive storage on the network
+
+Transaction cost is expressed in gas units.
+Each operation triggered by a transaction has a specific gas cost.
+Informally the total transaction cost can be split in two parts:
+Cost of submitting the transaction 
+Cost of executing the transaction (includes storage cost)
+
+
+
+16/35
+
+Ether and Gas
+The cost of submitting a transaction:
+A fixed starting fee: 
+21000 gas for regular transactions
+32000 gas for contract creation transactions
+A fee for any data associated to the transaction (e.g., byte encoding of invoked function signatures and arguments in contracts, or contract code for deployment):
+10 gas for each zero byte (4 before EIP-7623, until 2024)
+40 gas for each non-zero byte (16 before EIP-7623, until 2024)
+
+The cost of executing the transaction:
+Varies based on the base cost of the operations executed by the EVM 
+
+
+
+17/35
+
+Ether and Gas
+Gas cost reference: was given  in Ethereum yellow paper (mostly obsolete now)
+
+Can be found in the updated Ethereum specs (see links below)
+
+
+Typically development environments are able to estimate the complete gas cost for a transaction
+
+
+
+https://ethereum.github.io/execution-specs/src/ethereum/forks/prague/transactions.py.html
+https://ethereum.github.io/execution-specs/src/ethereum/forks/prague/vm/gas.py.html 
+18/35
+
+Ether and Gas – Final TX pricing
+Before the EIP-1559 (London) revision - August 2021:
+
+The effective transaction price was computed based on a price per unit of gas:
+TX_price = TX_gas_cost x gas_unit_price
+
+When submitting a transaction a user was typically required to provide two values:
+Gas limit – an estimation of the maximum amount of gas to be spent in executing the transaction
+Gas price – the price per unit of gas that the user allocates  
+
+TX_price received by miners that include the transaction in a successfully mined block (+ a fixed reward per block)
+
+
+
+
+19/35
+
+Ether and Gas – Final TX pricing
+After the EIP-1559 (London) revision - August 2021:
+
+Base fee per gas unit for each block:
+computed by network according to block space usage 
+max 12.5% variation based on comparison with previous block
+burned by network - https://ultrasound.money/ 
+
+Priority fee (tips) per gas unit set per transaction by senders 
+received by miners, or validators after The Merge, which include the transaction in a new block (in addition to a block reward)
+
+The effective transaction price:
+TX_price = TX_gas_cost x (base_fee + priority_fee)
+
+Max fee per gas unit also set per transaction by senders
+cap limit on base_fee + priority_fee in case of dynamic increase of base_fee
+cost difference (max_fee – base_fee – priority_fee) returned to sender
+
+
+
+
+
+20/35
+
+Ether and Gas – Final TX pricing
+After the EIP-1559 (London) revision - example: 
+
+
+
+
+
+
+
+
+Note: all values should be read as currency per unit of gas
+
+
+			Example source: http::/blocknative.com
+21/35
+
+Ether and Gas
+The gas used for transaction submitting and by each operation will be deducted during execution from the total gas limit set by the user
+
+The following situations are possible:
+TX_gas_cost > gas_limit
+Transaction fails due to insufficient gas allocated
+Any steps executed for the transaction will be reverted 
+The price of spent gas will be deducted from the initiating account balance
+TX_gas_cost <= gas_limit
+The transaction will succeed (if no other error appears)
+Any leftover gas up to the the gas_limit will be returned to the initiating account balance at the price rate used initially
+
+
+
+22/35
+
+Ether and Gas
+The final gas unit price is not a fixed value and fluctuates depending on the market (before EIP-1559) and also network usage (after EIP-1559)
+
+It’s more likely to have the transactions picked quicker for mining if the allocated gas price (priority tips) is higher
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Gas price/Priority fee 
+
+October 2024
+
+
+
+
+October 2025
+
+
+
+ Figure source: https://etherscan.io/gastracker
+Note: 
+different „blob gas” market started with EIP-4844, in 2024 for blob transactions, with relatively similar dynamic rules as EIP-1559
+blob transactions: carry additional data in blobs not accessible by the EVM (mainly supposed to be used now by 2nd layer networks, to be discussed in later course)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+23/35
+
+Ether and Gas
+Calls that are not transactions per se (are read-only and do not modify state), might still require computation
+A gas limit and a gas price must still be provided as in the case of transactions
+Read-only calls are, however, normally processed on a local copy of the blockchain state
+Therefore, not being state-changing and part of a new block, the call price is returned
+Read-only calls can still fail though due to „out-of-gas” exception if the gas limit set is too low
+
+Why proceed like this for „free” calls?
+Read-only calls can also be initiated as subsequent calls to effective transactions (i.e., invoked as part of a function) 
+In such case their price for execution is charged normally
+
+
+
+
+
+24/35
+
+Ether and Gas
+Blocks have an upper gas limit set for the cost sum of all included transactions 
+Limit increased at EIP-1559 to 30M and then to 45M gas in 2025 but base fee varies in comparison of target size (½ of limit) 
+This limit cannot be bypassed (i.e., include more transactions in a block)
+
+Various reasons:
+Diminish impact of varying mining/validator power distribution (i.e., limit the gains/influence of more powerful actors)
+New blocks that are too large take longer to be propagated into the blockchain network and validated
+
+
+
+
+25/35
+
+Execution Layer Blocks in Ethereum
+The blockchain in Ethereum uses an efficient storage structure with the form of a Merkle-Patricia tree (or trie) to store the accounts state
+
+In essence, each node of such a tree is a hash computed over its child nodes, the effective information being stored in leafs
+
+A first tree includes in leafs the accounts state information (presented earlier)
+
+The hash root of this tree is the only part included in the effective block (referred sometimes as the „block header”)
+
+Each accounts state leaf includes also the hash root of another similar tree holding the storage information for that account
+
+
+
+
+26/35
+
+Execution Layer Blocks in Ethereum
+Figure source: https://github.com/ethereum/wiki/wiki/Ethereum-Development-Tutorial
+27/35
+
+Execution Layer Blocks in Ethereum
+The particular structure of the Patricia tree ensures small differences following each transaction and resulted new blocks
+
+Most of the tree remains unchanged between two generated blocks
+
+Only the root in block header is always updated 
+
+Most of tree nodes are pointing back to the memory addresses of the similar nodes in the previous tree
+
+The historic states (e.g., values in storage nodes of an account were modified) are normally periodically pruned to save space (these can be re-created by running the transactions from the beginning of the chain)
+
+
+
+
+
+
+28/35
+
+Execution Layer Blocks in Ethereum
+A more complete overview of what was included in a block header was the following (some parts changed):
+
+
+
+
+
+
+
+
+Figure source: How does Ethereum Work Anyway? (Preethi Kasireddy – https://medium.com) 
+29/35
+
+Execution Layer Blocks in Ethereum
+parentHash: the hash of the previous block header
+
+nonce: before „the Merge” used in the Proof-of-Work validation, now deprecated (0 value)
+
+timestamp: the timestamp indicating when the block was created
+
+ommersHash: deprecated (constant value)
+
+beneficiary: the address receiving the reward and fees for the block
+
+logsBloom: a Bloom filter summarizing log information of transactions in the block
+
+
+
+
+
+30/35
+
+Execution Layer Blocks in Ethereum
+difficulty and mixHash: before „the Merge” related to difficulty level of mining the block, after meant to be deprecated (0 value) but finally proposed to include a pseudorandom value obtained from the consensus layer
+
+extraData: extra data related to the block (max 32 bytes)
+
+number: a block counter starting from 0 – genesis block
+
+gasLimit: the gas limit for this block as previously described
+
+gasUsed: the total gas used in the transactions included in this block
+
+stateRoot: the root hash of the accounts state tree
+
+transactionsRoot: the root hash of a similar Merkle-Patricia tree used for storing the transactions
+
+receiptsRoot: the root hash of a similar Merkle-Patricia tree used for storing transactions receipts
+
+baseFee: proposed to be included after London upgrade to hold base gas fees 
+
+
+
+
+
+31/35
+
+Blocks in Ethereum – the big picture
+Before „the Merge” + consensus layer chain = after „the Merge”
+
+
+
+
+Figure credits: Danny Ryan via Tim Beiko 
+(https://tim.mirror.xyz/) 
+32/35
+
+Nodes and Networks
+A complete Ethereum network node should run:
+An execution layer client (e.g., Geth, Besu, Erigon, Nethermind)
+A consensus layer client (e.g., Prysm, Lighthouse, Teku, Nimbus)
+
+Running modes for execution layer clients typically depends on the way these store the blockchain structure:
+
+Full mode:
+stores the full blockchain data 
+can derive all previous states from the blockchain structure
+implementations sometimes have optimized modes for full synchronization when joining the network (i.e., by fetching headers first and filling block bodies – the trees – later)
+Light mode:
+stores only the headers and initially just for a limited amount of the most recent blocks
+can perform verifications over the state roots in headers and request more chain data on demand
+Archive mode: a full node that also builds and stores hystorical states
+
+
+
+
+
+33/35
+
+Nodes and Networks
+There is one public main Ethereum network and multiple public Ethereum test networks: 
+
+The main Ethereum network has the blockchain ID 1, and currently uses Proof-of-Stake for consensus
+The most important active test networks are:
+Sepolia (ID 11155111)
+Holesky (ID 17000)
+Other networks (blockchains) powered by EVM variations exist
+
+Some test networks support only some client implementations
+The ETH minted on test networks do not have market value
+Private test networks can be run using execution clients 
+
+Many other different blockchain networks use variations of the EVM
+
+34/35
+34
+
+Questions
+
+
+
+https://ethstats.dev/  
+https://etherscan.io/  
+https://chainlist.org/ 
+35/35
+35

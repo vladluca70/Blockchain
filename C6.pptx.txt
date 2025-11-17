@@ -1,0 +1,1177 @@
+Blockchain: Foundations and ApplicationsDecentralized Applications
+
+
+
+Dr. Emanuel Onica & Dr. Andrei Arusoaie
+Faculty of Computer Science, Alexandru Ioan Cuza University of Iaşi
+1
+
+Contents
+
+What is a DApp?
+
+Developing Ethereum DApps:
+Tools of the trade
+Brief intro on Ethereum JSON-RPC API and Hardhat
+Let’s recap some JS asynchrony (Why???...)
+A bit about Ethers.js
+MetaMask interaction
+
+A simple DApp example
+
+A very brief overview of meta-transactions
+
+Some Dapp trivia
+2/43
+
+What is a DApp? 
+DApp - Decentralized Application:
+Web application
+Back-end: smart contracts deployed on a blockchain network (no central authority by nature)
+Front-end: web-based interface to contracts
+
+
+3/43
+
+What is a DApp? 
+
+What’s extra in a Ethereum DApp?
+
+
+
+
+
+
+
+
+
+Web Application
+Ethereum DApp
+Logic
+Web app code 
++ Contract code, DApp JavaScript
+Data storage
+Database
++ Blockchain storage, IPFS, Swarm
+Presentation
+HTML, CSS, JavaScript
+Interaction
+HTTP, HTTPS
++ specific JSON-RPC calls
+Deployment
+Web server 
++ Ethereum network node
+4/43
+
+Developing Ethereum DApps 
+A list of main steps:
+Implement the smart contracts in Solidity 
+Compile the smart contracts using solc (can be done via Remix, VSCode, etc.)
+Design the presentation front-end using HTML, CSS, JS 
+Implement DApp JS scripts for interacting with the contracts via a wrapper library built over the Ethereum JSON-RPC API, e.g., ethers.js, viem, web3.js (discontinued), etc.
+Deploy the contracts on the Ethereum blockchain
+Deploy the DApp JS and presentation front-end on a web server (can reside on a blockchain node host too)
+Serve the DApp
+
+You know steps 1 & 2 already. 
+We’ll cover briefly most of the rest in this lecture.
+
+
+
+
+
+
+
+
+
+
+5/43
+
+Ethereum DApps: Tools of the trade
+Dedicated dev environment (e.g., Hardhat, etc) - optional:
+Provides some automation of the DApp development flow
+Typically integrates smart contract compilation, linking and deployment
+Built-in test environment with interactive console for direct contract communication via wrapper APIs
+
+Anvil, Ganache or Hardhat Network:
+Blockchain network simulator with preset accounts and instant transactions (you know this from labs)
+
+MetaMask:
+Browser plugin available for Chrome, Brave, Firefox
+Permits importing user Ethereum accounts and conducting transactions
+Relies on a provider API which permits websites (i.e., DApps) to interact with the blockchain environment
+
+
+
+
+
+
+
+
+
+
+6/43
+
+Ethereum DApps: The JSON-RPC API
+Provides a specification of a stateless remote procedure call protocol, implemented by any Ethereum execution client used to run a network node (e.g., Geth, Nethermind, etc)
+
+Transport agnostic: HTTP, WebSockets, etc
+
+Data format: JSON
+
+API reference:
+https://ethereum.github.io/execution-apis/api-documentation/ 
+https://ethereum.org/en/developers/docs/apis/json-rpc/ 
+
+Typically used in development via wrapping libraries:
+Ethers.js - https://docs.ethers.org/v6/
+Viem (TypeScript) - https://viem.sh/docs/getting-started 
+Web3.js - https://docs.web3js.org/ (discontinued, but still used by many projects)
+and others...
+
+
+
+
+
+
+
+
+
+
+
+7/43
+
+Ethereum DApps: Hardhat
+Hardhat is a Node.js based framework that facilitates automating development operations (there’s no actual IDE; can integrate with VSCode) - https://hardhat.org/ 
+
+Currently, among the most popular options. Others, notable:
+Foundry - https://getfoundry.sh/ built over a set of specific command line tools (forge, anvil, cast)
+Truffle – https://archive.trufflesuite.com/ - former major framework, discontinued
+
+To install and create a Hardhat project with npm (requires Node.js):
+npx hardhat --init
+
+Hardhat architecture is essentially built on tasks and plugins
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+8/43
+
+Ethereum DApps: Hardhat
+Tasks - commands run from command line: 
+npx hardhat [global options] [task] [subtask] [options]
+
+Some built-in tasks:
+ clean Clears the cache and deletes all artifacts
+ build or compile Builds the entire project
+ console Opens a hardhat console
+ flatten Flattens and prints contracts and their dependencies
+ node Starts a JSON-RPC server on top of Hardhat Network
+ run Runs a user-defined script after compiling the project
+ test Runs mocha tests
+
+Custom .js tasks can be added (e.g., checking a balance via a wrapper library plugin)
+
+
+
+
+
+
+
+
+
+
+
+
+9/43
+
+Ethereum DApps: Hardhat
+Plugins:
+essentially Hardhat runtime environment extensions 
+automate various actions
+
+Extensive list to use in projects:
+https://hardhat.org/docs/plugins 
+
+Often used in projects: Hardhat Toolbox plugin bundle
+https://hardhat.org/docs/plugins/hardhat-toolbox-mocha-ethers 
+https://hardhat.org/docs/plugins/hardhat-toolbox-viem 
+
+Contracts can be wrapped in js modules and deployed using Hardhat Ignition plugin: 
+https://hardhat.org/ignition/docs/guides/ethers
+https://hardhat.org/ignition/docs/getting-started 
+
+Interact with contracts via library plugins: 
+Ethers.js: https://hardhat.org/ignition/docs/getting-started 
+Viem: https://hardhat.org/docs/plugins/hardhat-viem 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+10/43
+
+Ethereum DApps: Hardhat intro
+Comparison with just using Remix
+
+
+
+
+
+
+
+
+
+
+
+
+Hardhat can better fit with complex project development, but keep in mind that more dedicated web framework alternatives are there – Thirdweb, Alchemy, etc.
+
+
+
+
+
+
+Hardhat
+Remix
+Integrated contract editor
+No
+Yes
+Contract compilation
+Yes (via task)
+Yes
+Contract deployment
+Yes (via plugin)
+Yes
+Contract debugging
+Yes (console output)
+Yes
+Contract interaction
+Yes (via libraries)
+Yes
+Blockchain test network
+Yes
+Yes
+Dev friendly
+Console (integrates with VSCode)
+Web Browser
+Plugins exensibility
+Yes – large variety
+Yes – several browser based
+11/43
+
+Ethereum DApps: Recap some JS asynchrony (Why???...)
+
+Because the current main way to interact with a contract via a DApp is through an API:
+which is typically written in JavaScript (or TypeScript)
+which uses plenty of asynchronous calls
+which can be tricky
+
+No previous experience in JavaScript?
+Recommendation: find a tutorial to understand better how this works
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+12/43
+
+Ethereum DApps: Recap some JS asynchrony
+JavaScript Promises
+Objects representing the outcome of an operation
+Can be in one of three states:
+Pending: not completed
+Fulfilled: completed and having a resolved value
+Rejected: failed and having a reason for failure
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+13/43
+
+Ethereum DApps: Recap some JS asynchrony
+JavaScript Promises
+Instantiating a promise:
+const myPromise = new Promise(myFunction);
+myFunction is a function that has two pre-defined function parameters (not provided by the developer):
+resolve – a function receiving one argument that will be set as resolved value for the promise
+reject – a function receiving one error argument that will be set as failure reason for the promise
+Example: 
+  function myFunction(resolve, reject) { 
+	if (chef === available) { 
+		resolve(‘Bon Appetit!'); 
+	} else { 
+		reject(‘Starving!'); 
+	}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+14/43
+
+Ethereum DApps: Recap some JS asynchrony
+JavaScript Promises
+Consuming a promise:
+When a promise is settled – either fulfilled or rejected, its result is ready to be „consumed”
+
+.then(successFunction [, failFunction]) called on the promise; executes the passed callback functions, which receive as argument the promise result in case of success or the rejection reason, respectively on failure
+
+.catch(failFunction) called on the promise executes a callback function, which receives as argument the promise rejection reason
+
+.then and .catch are asynchronous and also return promises having the settled result value of the initial promise
+
+
+
+
+
+
+
+
+
+
+
+
+15/43
+
+Ethereum DApps: Recap some JS asynchrony
+JavaScript Promises
+Example:
+function successFunction(fullfilled) {
+		console.log(‘Success ‘+fulfilled);
+		}
+function failFunction(rejected) {
+		console.log(‘Fail ‘+rejected);
+		}
+const myPromise = new Promise(myFunction)
+			  .then(successFunction)
+			  .catch(failFunction);
+			  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+16/43
+
+Ethereum DApps: Recap some JS asynchrony
+Chaining Promises
+Promises can be chained: a new Promise can be created as „response” for settling a current one
+Chaining is done by instantiating new Promises in the then callback functions
+Returning the new Promise replaces the first Promise settled result with the new one 
+
+
+			  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+17/43
+
+Ethereum DApps: Recap some JS asynchrony
+Chaining Promises – Example:
+function donutsFunction(resolve,reject) {
+		if (donutsChef === available) {
+			resolve(‘Full Meal Done!’);}
+		else { reject(‘Starving!’);}}
+
+function successFunction(fullfilled) {
+		console.log(‘Success ‘+fulfilled);
+		return new Promise(donutsFunction);}
+
+function fullSuccessFunction(fulfilled) {
+		console.log(‘Finally...‘+fulfilled);}
+
+const myPromise = new Promise(myFunction)
+			  .then(successFunction)
+			  .then(fullsuccessFunction)
+			  .catch(failFunction);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+18/43
+
+Ethereum DApps: Recap some JS asynchrony
+The async/await syntax:
+Syntactic sugar built on promises
+Functions can be declared as async indicating that these contain asynchronous Promise resolving calls
+await can be used to wait (block) until an asynchronous call is finalized
+can be used to simplify the reading of long then chains by splitting Promise calls
+Example:
+async function myFunction() {
+	console.log(‘Not moving until getting pizza!’);
+	let mainCourse = await functionPromiseReturningPizza();
+	console.log(‘Not moving until getting donuts!’);
+	let dessert = await functionPromiseReturningDonuts();
+}
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+19/43
+
+Ethereum DApps: A bit about Ethers.js	
+Communication with Ethereum nodes is done through convoluted JSON RPC calls
+
+Providers offer implementations for transport services through the RPC mechanism (ending on nodes running execution clients like geth, e.g., Infura – some reports say it uses geth, MetaMask –uses Infura, etc.)
+
+We’re not getting into the shady providers world – we’ll just use some. 
+
+How?
+
+
+
+
+
+
+
+
+
+
+
+
+20/43
+
+Ethereum DApps: A bit about Ethers.js	
+Ethers.js: 
+Provides a high level API for interacting with an Ethereum node via a provider 
+
+Latest major version: https://docs.ethers.org/v6/ 
+
+Side note – former major API offered via Web3.js (still some legacy js interaction in various tools use its syntax) https://web3js.readthedocs.io/en/v1.10.0/ or https://docs.web3js.org/ 
+
+
+Ethers.js API is agnostic of the Web3 provider’s transport implementation (HTTP, web sockets, etc.)
+
+Ethers.js is one of the main solutions currently used for this purpose (alternative, quite popular lately: viem in TypeScript)
+
+Various versions or adaptations embedded in other software (e.g., plugin for Hardhat)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+21/43
+
+Ethereum DApps: A bit about Ethers.js	
+Installing:
+npm install ethers@6
+
+Instantiation of a new Web3 object: 
+  //server side 
+  import { ethers } from 'ethers';
+  const provider = new ethers.JsonRpcProvider(providerURL);
+  //e.g., for Ganache provider: "ws://localhost:7545"
+
+
+//client side (injecting web3 in html source)
+<script src="[url to some ethers version].js"></script>
+const provider = new ethers.BrowserProvider(provider);
+  // e.g., for MetaMask provider: window.ethereum 
+  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+22/43
+22
+
+Ethereum DApps: A bit about Ethers.js	
+Getting the account addressess controled by the node:
+provider.listAccounts()
+returns a Promise resolving to an Array of addresses
+
+Example:
+let accounts = await provider.listAccounts();  
+// await call should be done in an async function
+
+Example (for browser injected provider):
+   let accounts = await window.ethereum.request({
+                        method: 'eth_requestAccounts',
+                    });
+
+
+
+
+
+
+
+
+
+
+
+23/43
+23
+
+Ethereum DApps: A bit about Ethers.js	
+Getting the balance of an account:
+provider.getBalance(address [,block])
+returns a Promise resolving to the address balance in Wei
+block can specify a different chain block than the last default one 
+Getting a signer, i.e., an account capable of signing transactions:
+provider.getSigner([address])
+returns a Signer object for the specified address, i.e, account with signing key, or first in the list of accounts if address not specified
+Instantiating a contract variable for interaction:
+let contract = new ethers.Contract(addr, abi, provider or signer);
+addr is the address of the deployed contract
+abi is the JSON artifact generated after contract compilation
+provider is used for read-only use of the contract or signer for usage that implies write access, i.e., sending transactions
+
+
+
+
+
+
+
+
+
+
+
+24/43
+24
+
+Ethereum DApps: A bit about Ethers.js	
+Calling a contract method:
+contractInstance.someMethod([params], {[override param]})
+returns a Promise resolving to the method’s return value
+params specify the method’s parameters
+override param object that can specify {gasPrice:, gasLimit:, maxFeePerGas:, maxPriorityFeePerGas:, nonce:, type:, value:, blockTag:}
+
+In read-only calls overrides are ignored, except blockTag
+
+
+
+
+
+
+
+
+
+
+
+25/43
+25
+
+Ethereum DApps: A bit about Ethers.js	
+Events handling during transactional flow:
+
+await [some transaction].wait([confirms],[timeout])
+Returns a promise resolving to a transaction receipt, after a specified number of confirmations or a precise time.
+
+filter = contract.filters.SomeMethod([some Method params);
+Can be used to filter by event indexed parameters.
+
+
+
+
+
+
+
+
+
+26/43
+26
+
+Ethereum DApps: MetaMask interaction	
+MetaMask: 
+Browser plugin offering a provider interface for interacting with the Ethereum network
+
+Can connect to any Ethereum network (e.g., main, Sepolia) or a local development blockchain (e.g., Ganache, Hardhat network)
+
+
+
+
+
+
+
+
+
+
+
+
+
+27/43
+27
+
+Ethereum DApps: MetaMask interaction	
+Interacting with MetaMask in the DApp JS code:
+ 
+MetaMask injects its provider object: usually done in window.ethereum in visited web page
+
+Init of the provider with Ethers.js library – simple generic use (other variants exist, e.g., providing compliance with EIP 6963 for ensuring wallet interoperability):
+
+const ethEnabled = () => {
+    if (window.ethereum) {
+      window.provider = new ethers.BrowserProvider(window.ethereum);
+      return true;    
+    }
+    return false;
+}
+  
+if (!ethEnabled()) {
+      alert("Browser not Ethereum-compatible!");
+}
+
+The Ethers.js library instance can afterwards be used to communicate with the Ethereum network as presented before
+ 
+Metamask also offers its own simple API for the window.ethereum provider for direct usage (many breaking changes): https://docs.metamask.io/guide/ethereum-provider.html 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+28/43
+28
+
+A simple DApp example
+A simple DApp example: the CarAuction application
+General info defined in a base contract, e.g.:
+       enum auction_state{
+        CANCELLED,STARTED
+    }
+    struct  car{
+        string  Brand;
+        string  Rnumber;
+    }
+    
+    car public Mycar;
+    address[] bidders;
+    mapping(address => uint) public bids;
+    auction_state public STATE;
+ 
+    uint256 public auction_start;
+    uint256 public auction_end;
+    uint256 public highestBid;
+    address public highestBidder;
+
+    modifier an_ongoing_auction() { 
+	require(block.timestamp <= auction_end && 
+		STATE == auction_state.STARTED);
+       _;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+29/43
+29
+
+A simple DApp example
+
+Particular derived contract implementing specific auction bidding rules
+Constructor in this contract:
+
+ constructor (uint _biddingTime, address payable _owner,                                                                		string memory _brand, string memory _Rnumber) {
+        auction_owner = _owner;
+        auction_start = block.timestamp;
+        auction_end = auction_start + _biddingTime*1 hours;
+        STATE = auction_state.STARTED;
+        Mycar.Brand = _brand;
+        Mycar.Rnumber = _Rnumber;
+} 
+
+
+
+
+
+
+
+
+
+
+
+
+30/43
+30
+
+A simple DApp example
+The principal function in the contract registers a new bid as long as it’s higher than all previous bids:
+
+function bid() 
+public payable an_ongoing_auction override returns (bool) {    
+   require(bids[msg.sender] + msg.value > highestBid,
+	    "You can't bid, Make a higher Bid");
+   highestBidder = msg.sender;
+   highestBid = bids[msg.sender] + msg.value;
+   bidders.push(msg.sender);
+   bids[msg.sender] = highestBid;
+   emit BidEvent(highestBidder,  highestBid);
+   return true;
+} 
+
+Other methods allow withdrawing bids after auction concludes, or the owner cancels the auction 
+
+
+
+
+
+
+
+
+
+
+
+31/43
+31
+
+A simple DApp example
+A very basic HTML presentation layer of the DApp for interacting with the contract (you can beautify this with some CSS):
+
+
+
+
+
+
+
+
+
+
+
+
+
+32/43
+32
+
+A simple DApp example
+Some insight in the JavaScript used to interact with the contract:
+Initialization with the MetaMask provider – as presented a couple slides ago
+
+Using an init function in .js to perform various initialization and to populate the web interface, e.g., can bind this to page loading: window.onload = async function init(){ ...
+
+
+Getting the user accounts (current one will be the bidder):
+const accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+note that the MetaMask provider will export only one account – the active one (window.bidder = accounts[0])
+
+Initializing the contract for accessing it:
+const myauctionContractABI = [the contract ABI];
+var contractAddress ="the contract address"; 
+const signer = await window.provider.getSigner();
+window.auction = new ethers.Contract(contractAddress, myauctionContractABI, signer);
+
+
+
+
+
+
+
+
+
+
+33/43
+33
+
+A simple DApp example
+In .js (also init function) – populating in the web interface elements by retrieving values from the contract storage via the Ethers.js API, e.g., : 
+
+auction.Mycar().then(function (result) {
+     document.getElementById("car_brand").innerHTML = 								result[0];
+       
+     document.getElementById("registration_number").innerHTML 	= result[1];
+}); 	
+
+More in the code sources in the lab page.
+
+
+
+
+
+
+
+
+
+
+
+
+34/43
+34
+
+A simple DApp example
+After sending a bid:
+(note that the web UI is not fully updated until refresh;
+ you can try to fix this as exercise)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+35/43
+35
+
+Meta-Transactions in the DApp context
+Big idea! - Let’s create a wonderful, decentralized, trustworthy DApp for registering energy consumption readings!
+
+The issue of adopting it: 
+transactions cost gas 
+gas costs Ether
+people don’t have Ether
+
+Where to get Ether?
+crypto-exchanges (e.g., Binance: https://www.binance.com/en-NG/how-to-buy/ethereum )
+usually requires a KYC process (e.g., Binance: https://www.binance.com/en/support/faq/360027287111 )
+
+User onboarding in DApps is a cumbersome process
+36/43
+
+Meta-Transactions in the DApp context
+The solution: „meta-transactions”
+
+A generic name for a bunch of approaches:
+https://ethresear.ch/t/native-meta-transaction-proposal-roundup/7525 
+Most common idea - using a trusted relayer proxy:
+(extremely simplified depiction)
+37/43
+
+Meta-Transactions in the DApp context
+Much of the focus in existing implementations set on solving a subproblem: 
+permit token owners to do transactions using just their tokens
+ 
+Former deployed solution - Gas Station Network - https://opengsn.org/
+
+New independent standard – draft status: ERC-4337 
+Adds also custom possibility for transaction signing (decouples EOA from transaction via an account abstraction contract)
+
+All these require specific adaptations of the DApps (i.e., changing backend contract side to support the mechanism).
+
+Complemented by EIP-7702, which delegates the EOA to the account abstraction – maintains it as msg.sender – reduces specific adaptations
+
+
+
+38/43
+
+Meta-Transactions in the DApp context
+From current standard transaction flow...
+
+
+
+Figure source: https://usa.visa.com/solutions/crypto/rethink-digital-transactions-with-account-abstraction.html
+
+39/43
+
+Meta-Transactions in the DApp context
+...to ERC-4337 transaction flow
+
+
+
+Figure source: https://usa.visa.com/solutions/crypto/rethink-digital-transactions-with-account-abstraction.html
+
+40/43
+
+Some DApp trivia
+Various DApp directories online, e.g., https://dappradar.com/ 
+One of most known DApp examples: CryptoKitties
+
+
+
+
+
+
+
+
+At some point using more than 6% of the Ethereum blockchain! (cnbc.com December 2017)
+Scope of the game: collect illustrated cats with specific genes, which breed and produce more cats after some periods of time
+DApp offers also trading cats support
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+41/43
+41
+
+Some DApp trivia
+Most expensive transaction in September 2018 at 600 ETH (~170.000$ at the currency rate of the time of sale)
+
+
+
+
+
+
+
+
+Cat was still on sale ☺ in November ‘24: 
+
+
+(info source: https://kittyhelper.co/) 				
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+42/43
+42
+
+Q & A
+
+
+
+https://www.cryptokitties.co/
+
+
+
+
+
+
+This weekend we’ll post articles for choosing as presentation
+Deadline: Nov. 14 – choosing the article for presenting
+Week 8: test on site Nov. 17, course + lab online
+Week 10: break
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+43/43
+43

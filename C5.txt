@@ -1,0 +1,472 @@
+Design patterns in Solidity.
+Dr. Emanuel Onica & Dr. Andrei Arusoaie
+Faculty of Computer Science, Alexandru Ioan Cuza University of Iași
+
+Content
+Behavioral patterns
+Upgradeability patterns
+Economic patterns
+Security patterns (discussed in a future lecture)
+
+Behavioral patterns          
+Guard check 
+State machine
+Withdrawal pattern
+Oracle (data provider)
+Randomness (data provider)
+
+Guard check
+Motivation
+Ensure the expected behavior of a smart contract by carefully handling all the execution cases and validating input parameters
+How?
+Validate user inputs
+Check invariants
+Rule out undesired program behaviors
+Check the consistency of the contract state
+
+How to implement Guard Check?
+   function buy (uint _item_id)
+        public
+        payable
+    {
+        // send the item to msg.sender
+        // e.g. (approve() in an ERC20 token)
+        // update user balance
+        owner.call{value:itemsPrice[_item_id]}(“”);
+    }
+
+
+Implementation means
+modifiers
+require
+conditions
+revert if conditions not met
+    function buy (uint _item_id)
+        public
+        payable
+        onlyRegistered
+    {
+        require (balance[msg.sender] >= itemsPrice[_item_id]);
+        uint senderBalance = balance[msg.sender];
+        if (availableItems[_item_id] > 0) {
+            // send the item to msg.sender
+            // e.g. (approve() in an ERC20 token)
+            // update user balance
+            owner.call{itemsPrice[_item_id]}(“”);
+        } else {
+            revert("item is not currently available");
+        }
+        assert(balance[msg.sender] == senderBalance - itemsPrice[_item_id]);
+    }
+
+
+invariants
+
+
+State machine pattern 
+Contracts can go through different states; in each state only certain functionality can be exposed
+When to use:
+Contract has to transition from one state to another
+Functions should only be accessible during certain states
+Smart contract functionality is defined by a transition system
+
+https://docs.soliditylang.org/en/v0.8.17/common-patterns.html#state-machine 
+
+Example
+Multiple states: lottery open, draws, lottery closed
+Lottery state is Closed at creation time. 
+Only the owner can change the state to Open. 
+Also, the owner cannot open lottery of not Closed. 
+Now, other functions are ready for execution.
+
+Example
+Note the requirement: buyTicket can be called only when currentState is open; otherwise it will fail!
+
+Example
+The owner can organize draws only in an open state! 
+Also, the state changes to Draws, and thus, it disables buyTicket.
+
+Example
+The owner can close the lottery only after draws! The currentState changes to Closed and enables openLottery.
+
+Related to State pattern: Emergency stop
+You want the ability to pause the contract for various reasons (e.g., unwanted situation, failure, etc.)
+
+Withdrawal pattern
+Also known as pull-over-push pattern
+Allows ether to be pulled from a contract instead of pushing ether to addresses
+
+Example: distribute dividends to investors
+
+Withdrawal pattern
+If investors.length is too big, the loop might cause an out of gas exception and thus, the dividends cannot be paid!
+
+Withdrawal pattern
+The investor is now able to claim the dividends, and thus, the locked money issue is avoided!
+In addition, the owner does not pay anymore fees for pushing dividends.
+
+Oracle
+Access to information outside the blockchain
+When to use
+The smart contract relies on external information (e.g., a currency exchange rate, insurance index, sports results, stock price, flight status, delivery status, etc.)
+The external data comes from a trusted source
+Contract execution is a closed world: it is not practical for every node to make an external request for obtaining some data needed in a contract.
+Moreover, it may happen that different requests from the same contract  return different data; How should the nodes agree on the retrieved data?
+Problems:
+Excessive network usage
+Cannot pull information from the internet
+Sync with the data received by the other nodes
+
+Oracle
+An oracle is a 3rd party contract
+It receives requests for external information
+It sends the data back asynchronously
+Typically, this is a paid service
+How to use: the contract implements 2 functions
+A function that initiates and sends the request to the Oracle contract; this depends on the API of the Oracle contract and may send back some request id
+A callback function that will be (asynchronously) called by Oracle contract when it can provide the external data
+To avoid unwanted calls (and associated costs) of the callback, this function needs to check oracle id and request id.
+
+Oracle
+Participants
+The contract that needs external information (onchain)
+The oracle contract (onchain)
+The data source (offchain)
+
+
+Oracle: overview
+Smart contract
+Oracle contract
+_request
+Data source
+_callback
+Communication not conducted via blockchain
+Independent services: Chainlink, Airnode, Chronicle
+https://edu.info.uaic.ro/blockchain/lab05.html#C2 
+
+Other details
+Typically the caller contract keeps a query id when calling the Oracle contract
+
+That id is used in the callback function to check whether the answer corresponds to that particular query id
+
+In addition, you have to make sure that msg.sender is precisely the address of the Oracle contract in the callback function
+
+Chainlink - a more complex service architecture
+https://docs.chain.link/chainlink-functions/resources/architecture 
+
+Randomness
+Problem: generate random values within a specified interval
+High demand in Ethereum
+Games or lottery that use randomness to determine a winner
+Major challenges
+Ethereum is deterministic, there is no randomness...
+Determinism is important to reach consensus
+The blockchain is public
+Randomness is difficult to achieve in general, not only in Ethereum, but in programming in general.
+But Ethereum is deterministic -> no inherent randomness involved.
+Moreover, a majority of miners have to obtain the same results in order to reach consensus! 
+Another problem is the public nature of the blockchain: everything is visible to the public. So, it is difficult to find a secure source of entropy.
+
+How to generate random values?
+Various approaches for generating randomness:
+Use block timestamps, blockhash (Blockhash PRNG)
+… this is bad, miners can control those values
+Use an oracle (Oracle RNG)
+Chainlink VRF (Verifiable Random Function) 
+Use the block hash as seed
+
+(Bad) Example of random generated values
+Problem: block.number is a variable which can be used as input by any user. In a gambling app, an input like this always wins!
+Implemented like this there are two problems, making this solution impractical:
+a miner could withhold a found block, if the random number derived from the block hash would be to his disadvantage. By withholding the block, the miner would of course lose out on the block reward. This problem is therefore only relevant in cases the monetary value relying on the random number is at least comparatively high as the current block reward.
+the more concerning problem is that since block.number is a variable available on the blockchain, it can be used as an input parameter by any user. In case of a gambling contract, a user could use uint(blockhash(block.number - 1) as the input for his bet and always win the gameAlso, blockhash() only works for the 256 most recent blocks
+
+Bonneau et al. [https://eprint.iacr.org/2015/1008]
+T generates _seed
+T computes: _sealedSeed = hash(T, _seed); and sends it to S
+S stores the value computed by T and the block number:
+sealedSeed = _sealedSeed; 
+storedBlockNumber = block.number + 1
+T reveals _seed after 1 block, so the conditions below are true for S:
+storedBlockNumber < block.number
+hash(msg.sender, _seed) == sealedSeed
+S computes the random value
+randomValue = hash(_seed, blockhash(storedBlockNumer));
+
+Example: https://etherscan.io/address/0xeFabE332D31c3982B76F8630a306C960169bD5b3#code 
+
+Commit/reveal protocol
+A generates rA and sends hash(rA) to B
+B generates rB and sends hash(rB) to A
+A reveals rA to B.
+Both sides agree on: rA ^ rB
+
+Example: https://blog.logrocket.com/build-random-number-generator-blockchain/ 
+
+Upgradeability Patterns
+Proxy Delegate
+Eternal Storage
+Mutability in Ethereum is hard to achieve.
+
+We need ways to adapt our contracts to a changing environment and to react to bugs!
+
+Proxy delegate: a contract that delegates the calls to specific modules
+
+Proxy delegate
+Upgrade your smart contract without breaking dependencies
+When to use:
+You want to ‘release’ a newer version of your contract
+You want to delegate function calls to other contracts
+You need upgradable delegates (without breaking compatibilities)
+
+
+Overview
+Participants: caller, proxy, delegate
+Steps:
+A caller makes a function call to the proxy contract
+The proxy delegates the call to the delegate where the actual code is located (via. delegatecall)
+The delegate code is executed in the context of the proxy contract
+The proxy needs to distinguish among the delegate versions
+The key component here is the delegatecall opcode available in evm which allows one to execute code from a different contract. In this case, the delegate code is executed in the context of the proxy contract. 
+
+Visual overview
+Delegate 1
+Storage
+f() { impl 1}
+Proxy
+Caller
+Delegate 2
+Storage
+f() { impl 2 }
+Delegate 3
+Storage
+f() { impl 3 }
+Delegate 4
+Storage
+f() { impl 4 }
+The Proxy Contract should be able to switch among the delegates.
+
+Proxy Pattern - code
+contract Impl1 {
+   bool public flag;
+   address public owner;
+
+   function setFlag() public {
+       flag = true;
+   }
+
+   function unsetFlag() public {
+       flag = false;
+   }
+}
+
+
+contract Impl2 {
+   bool public flag;
+   address public owner;
+
+   function setFlag() public {
+       flag = true;
+   }
+
+   function resetFlag() public {
+       flag = false;
+   }
+}
+
+
+
+Proxy Pattern - delegatecall usage
+// Proxy contract
+contract ProxyCtr {
+ address public implAddr;
+ address public owner;
+
+
+
+ constructor(address _implAddr) {
+       implAddr = _implAddr;
+       owner = msg.sender;
+ }
+
+   function setImplAddr(address _implAddr) public {
+       require(msg.sender == owner, "Only owner");
+       implAddr = _implAddr;
+   }
+
+   fallback() external payable {
+       (bool success, bytes memory data) =
+                  implAddr.delegatecall(msg.data);
+       require(success, "delegatecall failed");
+   }
+
+}
+
+
+delegatecall in Solidity is a low-level function, 
+it enables a contract (e.g., ProxyCtr) to execute code from another contract (Impl1 or Impl2, depending on the provided address implAddr) but using the storage, sender, and value of the Caller
+fallback is used because it is the default for calling unknown functions in ProxyCtr; Note that the entire msg.data is passed.
+
+Eternal storage pattern
+Problem: The same contract storage after a smart contract upgrade is needed
+The older version of a contract contains storage information needed in the newer version
+Simply copying it is costly and could produce data inconsistency
+Solution: keep storage in a separate smart contract
+When to use:
+Your contract is upgradeable but needs the existing storage
+You want to avoid storage migration problems
+NOTE: this pattern is an older approach to upgradeability
+
+The proxy delegate pattern: storage issue
+Delegate 1
+Storage 1
+f() { impl 1}
+Proxy
+Caller
+Delegate 2
+Storage 2
+f() { impl 2 }
+Delegate 3
+Storage 3
+f() { impl 3 }
+Delegate 4
+Storage 4
+f() { impl 4 }
+A new version still needs to keep the old storage. So, Storage 2 should include Storage 2 and 1…  Solutions:
+Copy data (costly)
+Use an external storage contract
+
+Overview
+Idea: use a smart contract for storage
+An owner does the administrative work
+Sets and upgrades the address to the latest version of a contract
+Enables or disables the access of different implementations to the storage
+
+
+Combining Proxy Delegate and Eternal Storage
+User
+Proxy Contract
+- current delegate = address 2
+Delegate 1
+- address1
+- ...
+Delegate 2
+- address2
+- ...
+Storage Contract
+-  address 2 is authorized to send and receive
+Admin
+In this case, the code at address 2 is authorised to communicate with the storage contract. If a new delegate is deployed, both the proxy contract and the storage contract must be aware of that change (the delegate address).
+
+Flexibility of the storage contract
+Smart contract for storage needs to be flexible
+New version of smart contract may need new storage fields
+It should be easy to add new data to it
+Solutions:
+Implement several mappings, one for each datatype
+Sha3 hash used as key => arbitrarily length keys
+Functions to manage storage
+Create
+Read
+Update
+Delete
+
+Proxy delegate - specific standards
+ERC-1967: Proxy storage slots 
+https://eips.ethereum.org/EIPS/eip-1967 
+ERC-2535: Diamond proxy
+https://eips.ethereum.org/EIPS/eip-2535 
+https://www.certik.com/resources/blog/7laIe0oZGK6IoYDwn0g2Jp-diamond-proxy-contracts-best-practices 
+ERC-1822: Universal Upgradeable Proxy Standard 
+https://eips.ethereum.org/EIPS/eip-1822 
+
+Economic patterns (optimise gas consumption)
+String Equality Comparison
+Tight Variable Packing
+Memory Array Building
+
+String Equality Comparison
+Checking equality of strings is expensive in terms of gas consumption
+Are there ways to minimize the average gas consumption?
+When to use this pattern:
+You want to check string equality
+Most of your strings are longer than usual
+Optimise gas consumption
+Main idea: use a slightly different algorithm for string comparison
+
+Algorithm
+First, it checks for equal length
+Convert strings to bytes and call the builtin length member for bytes
+Second, hash strings with keccak256()
+If the hashes are the same, then the strings are equal <= faster, less gas
+Usual char by char comparison
+
+Are they? What about hash collisions? https://eprint.iacr.org/2011/624.pdf
+
+Gas consumption comparisons
+Source: https://fravoll.github.io/solidity-patterns/string_equality_comparison.html 
+Check with the use of hashes
+Check by comparing each character; including length check
+Check with the use of hashes; including length check. 
+To account for different usage environments, a set of different input pairs has been used that covers short, medium and long strings, as well as matches and differences in early and late stages. The experimental code can be found on GitHub.
+
+
+Tight Variable Packing
+Store or load statically sized-variables more efficiently w.r.t. gas consumption
+When to use:
+You use more variables referencing structs
+You use statically-sized arrays
+
+Tight Variable Packing - Overview
+Always use the smallest data type that fits the requirements
+E.g., uint16 instead uint256 when values are < 2^16
+Grouping data types:
+uint8 a1; ... uint8 a32; <- fill one 32 byte slot  
+filling only one 32 byte slot in the EVM can be achieved by grouping declarations together
+uint8 a1; uint256 b; uint8 a2; <- 3x32 byte slots
+uint8 a1; uint8 a2; uint256 b; <- 2x32 byte slots
+Difficulty:
+It needs to design your smart contract storage with variable packing in mind
+
+Memory Array Building
+Aggregate and retrieve data from contract efficiently w.r.t. gas consumption
+When to use:
+Get aggregated data from storage
+Avoid paying gas when reading data
+
+Everytime a lookup is requested, an array is rebuilt in memory, instead of saving it to storage. This would be inefficient in conventional systems. In Solidity the proposed solution is more efficient because functions declared with the view modifier are not allowed to write to storage and therefore do not modify the state of the blockchain (the Solidity documentation gives an overview over what is considered modifying the state). All data necessary for the execution of these functions can be fetched from the local node. Since the blockchain state stays the same, there is no need to broadcast a transaction to the network. No transaction means no consumed gas, making the call of a view function free, as long as it is called externally and not from another contract. In that case, a transaction would be necessary and gas would be consumed.
+
+Tips
+public => free access to the value of the variable
+view => aggregate and read data from contract storage  without associated cost;
+Data retrieval => create arrays of ids in memory
+Iteration is easy over arrays
+Separate request using a particular id from the array can be done at no cost
+
+Other patterns
+Lifetime
+automatic expiration of a contract after a specified amount of time
+Ownership
+
+Design patterns in Solidity - online resources
+Plenty of less-official documentation on design patterns
+https://github.com/fravoll/solidity-patterns
+https://medium.com/@i6mi6/solidty-smart-contracts-design-patterns-ecfa3b1e9784
+https://medium.com/heartbankstudio/smart-contract-design-patterns-8b7ca8b80dfb
+https://github.com/maxwoe/solidity_patterns
+https://hackernoon.com/solidity-tutorial-understanding-design-patterns-part-1 
+https://blog.logrocket.com/developers-guide-solidity-design-patterns/ 
+Papers:
+https://eprints.cs.univie.ac.at/5665/1/bare_conf.pdf
+https://eprints.cs.univie.ac.at/5433/7/sanerws18iwbosemain-id1-p-380f58e-35576-preprint.pdf
+…
+
+
+Summary
+Behavioral patterns
+Upgradeability patterns
+Economic patterns
+Other patterns
+TODO (in a future lecture): Security patterns
+
+Next week: Decentralised Applications

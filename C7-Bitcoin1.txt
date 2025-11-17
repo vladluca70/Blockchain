@@ -1,0 +1,522 @@
+Bitcoin - part 1
+Dr. Emanuel Onica & Dr. Andrei Arusoaie
+Faculty of Computer Science, Alexandru Ioan Cuza University of Iași
+
+
+Contents
+Centralized money
+Bitcoin - generalities
+Bitcoin 
+addresses & keys
+wallets 
+transactions
+
+
+What is money?
+
+From gold to centralized money
+Money are a form of value that people trust over time
+Medium of exchange
+Historically, people used: gold, salt, wheat, etc.
+“Paper” money: instead of carrying a bar of gold, people started to use paper money issued by a trusted authority
+Today fiat money are not even backed by physical value, e.g., gold; they only function as a legal tender enforced by a government
+Money is a form of value that people trust over time, serving as a medium of exchange for goods and services.
+
+Throughout history, people have used various items as forms of money. Imagine trading with gold, salt, or even wheat! These commodities held value and were widely accepted as a means of exchange.
+
+However, a significant shift occurred when people started using "paper" money. Instead of carrying around heavy bars of gold, individuals began using paper money issued by trusted authorities. This introduced a new level of convenience and ease in transactions.
+
+Fast forward to today, and we find ourselves in an era of fiat money. Fiat money is not backed by physical value, such as gold. Instead, it functions purely as a legal tender enforced by a government. It's fascinating to think about how our perception of money has evolved over time.
+
+So, as we delve into the world of Bitcoin, it's important to keep in mind the historical context of money and how it has transformed into the digital realm.
+
+
+
+Issues with centralized money
+Corruption
+Mismanagement
+Lack of control
+Here are some of the significant issues associated with centralized money systems. These issues arise due to the concentration of power and control in the hands of a few entities. Here are three key concerns:
+
+Corruption: Centralized money systems are susceptible to corruption. When power is concentrated, there is a risk of misuse or abuse of that power for personal gain. This can lead to unethical practices, financial fraud, and the manipulation of funds.
+Mismanagement: Centralized systems can suffer from mismanagement, as decision-making authority rests with a limited number of individuals or institutions. If mismanagement occurs, it can have severe consequences for the stability and integrity of the monetary system. This can result in economic instability, inflation, or even financial crises.
+Lack of control: In centralized systems, individuals have limited control over their own money. They rely on intermediaries, such as banks or financial institutions, to manage and control their funds. This lack of direct control can lead to restrictions, delays, or even freezing of funds, limiting individuals' financial autonomy.
+These issues highlight the importance of exploring alternative solutions, such as decentralized systems like Bitcoin, which aim to address these concerns by distributing control and promoting transparency
+
+
+Digital money - a centralized approach
+Yet a centralized solution
+Online banking + specialized solutions (e.g., PayPal, Amazon Pay,  Payline, Shopify Payments, TransferWise, Revolut, Wise...)
+Banks keep a ledger on their servers
+People have accounts, and the ledger keeps the transactions corresponding to these accounts
+Issues: 
+we have to trust the bank,  their engineers, their servers…
+everything is kept secret, or shared with governments (best case scenario)
+the double spend problem
+ Let's now shift our focus to centralized solutions for financial transactions. Online banking and specialized payment platforms like PayPal, Amazon Pay, TransferWise, and others fall under this category.
+
+In these centralized systems, banks and payment providers play a crucial role. They keep a ledger on their servers, recording all the transactions associated with user accounts. This allows individuals to make payments and keep track of their financial activities.
+
+However, there are some inherent issues with centralized solutions. Firstly, trust becomes a significant factor. We have to trust the bank, their engineers, and the security of their servers to ensure the safety and integrity of our transactions.
+
+Furthermore, the nature of centralized systems means that transaction information is often kept confidential or shared with governments, depending on the circumstances. This raises concerns about privacy and data protection.
+
+Lastly, let's talk about the 'double spend problem.' This is a challenge that arises in centralized systems, where there is a risk of spending the same amount of money more than once. Centralized systems need to have mechanisms in place to prevent such fraudulent activities.
+
+As we explore alternatives like Bitcoin, it's important to understand the advantages and disadvantages of centralized solutions. Now, let's delve into the decentralized nature of Bitcoin and how it addresses some of these concerns.
+
+
+What is Bitcoin? 
+A decentralized solution
+A public ledger = transparency
+No central authority
+Anonymous
+Immune to censorship, confiscation
+Easy to ‘transport’ anywhere in the world
+
+Whitepaper: https://bitcoin.org/bitcoin.pdf 
+At its core, Bitcoin is a decentralized solution for handling money. 
+Unlike traditional currencies that are controlled by central authorities like banks or governments, Bitcoin operates on a decentralized network. This means that no single entity has complete control over it.
+One of the key features of Bitcoin is its public ledger, known as the blockchain. This ledger provides transparency, allowing anyone to view and verify transactions. It's like a digital open book, ensuring trust and accountability within the Bitcoin network.
+Another important aspect is that Bitcoin operates without a central authority. There's no central bank or governing body that dictates its value or controls its circulation. Instead, it relies on a consensus mechanism where participants collectively validate and maintain the network.
+Bitcoin also offers a certain level of anonymity. While transactions are recorded on the public ledger, the identities of the individuals involved are not directly linked to their Bitcoin addresses. This provides a degree of privacy and pseudonymity.
+One of the remarkable aspects of Bitcoin is its immunity to censorship and confiscation. Since it operates on a decentralized network, it's not subject to the control or intervention of any single authority. This means that no one can easily censor or confiscate Bitcoin holdings.
+Furthermore, Bitcoin is easy to 'transport' anywhere in the world. It's a digital currency that can be sent and received across borders with relative ease. This accessibility and global nature make it an attractive option for cross-border transactions.
+In summary, Bitcoin is a decentralized digital currency that offers transparency, operates without a central authority, provides a certain level of anonymity, is immune to censorship and confiscation, and can be easily transported worldwide.
+
+
+Bitcoin - generalities
+Secured by mining: computing blocks (not easy)
+Mining incentive: current reward = 3.125 BTC/block
+https://www.bitcoinblockhalf.com/ 
+Last halving: April 20, 2024
+Block reward is halving every 210,000 blocks
+The initial reward: 50 BTC
+Current price: https://www.coindesk.com/price/bitcoin 
+Bitcoin's security is maintained through mining. Mining involves computing complex mathematical problems to validate and add new blocks to the blockchain. It's not an easy task and requires significant computational power.
+
+Miners are incentivized to participate in the network through rewards. Currently, the mining reward is set at 6.25 BTC per block. You can check the current reward and track the upcoming halving events on websites like www.bitcoinblockhalf.com.
+
+Speaking of halving, Bitcoin has a unique feature where the block reward is halved approximately every 210,000 blocks. This event, known as the halving, reduces the number of new Bitcoins entering circulation. The most recent halving occurred on May 11, 2020. Initially, the block reward was set at 50 BTC.
+
+If you're curious about the current price of Bitcoin, you can visit CoinDesk. Please note that the price of Bitcoin is subject to market fluctuations. However, this course is not about giving you financial advice about Bitcoin! 
+
+
+
+Source: https://en.bitcoinwiki.org 
+Bitcoin (BTC): Bitcoin is the base unit of measurement. It represents the digital currency itself. When you hear someone refer to "1 Bitcoin," they are referring to one unit of the cryptocurrency.
+
+Millibitcoin (mBTC): The millibitcoin is one thousandth of a Bitcoin. For example, 0.5 BTC is equivalent to 500 mBTC.
+
+Microbitcoin (μBTC): The microbitcoin, also known as a "bit," is one millionth of a Bitcoin. 
+
+Satoshis (sats): The satoshi is the smallest unit of measurement in the Bitcoin network. It is named after the pseudonymous creator of Bitcoin, Satoshi Nakamoto. One Bitcoin is equivalent to 100 million satoshis (1 BTC = 100,000,000 sats). 
+Satoshis are commonly used for precise and detailed measurements within the Bitcoin ecosystem.
+
+
+Bitcoin - generalities
+It takes about 10 minutes to mine a block
+Proof-of-work
+High energy consumption
+Mining rig:
+
+
+Mining world map
+Hashrate: unit of measurement for the processing power
+calculations per second (orders: trillions per second)
+
+
+Mining map: https://cbeci.org/mining_map 
+The Bitcoin hashrate refers to the total computational power that is being used to mine and secure the Bitcoin network: number of hash calculations per second.
+A higher hashrate indicates a greater level of computational power dedicated to mining, which enhances the network's resistance to potential attacks.
+
+Key concepts
+Addresses & Keys
+Wallets
+Transactions
+
+
+Bibliography: Mastering Bitcoin, Andreas M. Antonopoulos
+Online: https://www.oreilly.com/library/view/mastering-bitcoin/9781491902639/ 
+Github: https://github.com/bitcoinbook/bitcoinbook 
+
+
+We will now dive into details about addresses, keys, wallets and transactions.
+
+Addresses & Keys
+https://github.com/bitcoinbook/bitcoinbook/blob/develop/ch04.asciidoc 
+
+Creating a Bitcoin address
+Private key (SK) generation
+256 bit values => 2²⁵⁶ possible number of private keys
+How to generate: pick a seed (random group of numbers or words) and then apply a hash function (SHA 256)
+Public key (PK) generation
+Uses Elliptic Curve Cryptography (EDCSA) - secp256k1
+PK = SK* G, where G is constant for secp256k1
+Important: SK cannot be derived from the PK
+Address: compressed public key
+More on Elliptic Curve Cryptography: https://unglueit-files.s3.amazonaws.com/ebf/05db7df4f31840f0a873d6ea14dcc28d.pdf#elliptic_curve 
+It all begins with the generation of a private key. This key is a 256-bit value. To create it, you start with a seed, a random group of numbers or words. By applying the SHA-256 hash function to the seed, your private key is is now available.
+From this private key, a public key is derived using Elliptic Curve Cryptography.
+ The specific curve used is called secp256k1. By multiplying your private key with a constant point on the curve, known as G, your public key is created. 
+NOTE: the private key cannot be derived from the public key!
+Finally, your Bitcoin address is derived from the public key. 
+
+The secp256k1 elliptic curve is a specific elliptic curve used in Bitcoin for key generation and cryptographic operations.
+
+The secp256k1 curve is defined by a specific equation: y^2 = x^3 + 7 - everything modulo p, where p is a large number.  It forms a curve on a two-dimensional plane.  This curve has a designated base point, denoted as G. This point is known and fixed for the curve.
+
+The base point G is multiplied by a (randomly generated) private key (which must be secret), and the result is a new point on the curve called the public key.
+
+Bitcoin addresses are further derived from the the public key.
+
+
+
+Elliptic Curve Cryptography (ECC)
+secp256k1:  y² = x³ + ax + b
+PK = SK * G 
+The public key (PK) is a point on the curve
+G is a generator constant
+SK is a random 256-bit 
+Easy to compute PK from SK, but infeasible to compute SK from PK
+
+Address generation
+There are multiple types of addresses:
+P2SH: pay-to-script, addresses start with “3”
+P2PKH: pay-to-public-key-hash, starts with “1”
+Bech32: start with “bc1”, (since SegWit 2017)
+Taproot: start with “bc1p” (Nov 2021)
+Bitcoin address: generated from the public key
+Phase 1: hashing ripemd160(sha256(public key))
+Phase 2: a base58check encoding is performed
+123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz
+Allows the hash to be displayed in a more compact way
+It avoids confusions and also performs checksums in order to make sure that the address is transmitted correctly
+There are more types of addresses, depending on which type of script you intend to use behind the scenes in order to sign your transactions. 
+
+The Bitcoin address is generated from the public key as follows:
+
+It is first hashed using ripemd160 and then sha256. These transformations ensure the security and uniqueness of the resulting hash.
+The hash is encoded using base58check. This encoding uses a specific character set, allowing for a more compact representation of the address. It also performs checksums to verify the accuracy of the address during transmission.
+
+Source: Mastering Bitcoin, Andreas M. Antonopoulos
+Newer encodings:
+Bech32, Bech32m
+This is a picture of what I said before.
+
+Base58 Encoding table
+Source: Mastering Bitcoin, Andreas M. Antonopoulos
+
+0x00
+Double SHA checksum
+Source: Mastering Bitcoin, Andreas M. Antonopoulos
+
+Version prefixes
+In Bitcoin, there are several types of address prefixes that serve different purposes. 
+These address prefixes serve as a way to differentiate and identify the type of address being used. They are used in transaction outputs to specify the destination of funds and determine how the funds can be spent
+
+Here are the commonly used address prefixes and their respective uses:
+
+Pay-to-Public-Key-Hash (P2PKH) addresses: 
+Prefix: Starts with '1'
+Usage: P2PKH addresses are the original and most widely used type of Bitcoin addresses. They are derived from the public key hash and provide a basic level of security.
+Pay-to-Script-Hash (P2SH) addresses:
+Prefix: Starts with '3'
+Usage: P2SH addresses are used for more complex transaction scripts or multi-signature transactions. They allow for greater flexibility and enhanced security.
+Bech32 addresses:
+Prefix: Starts with 'bc1'
+Usage: Bech32 addresses are a newer address format that offers native Segregated Witness (SegWit) support. They have a more efficient data structure and can help reduce transaction fees.
+
+
+Source: Mastering Bitcoin, Andreas M. Antonopoulos
+The green arrows show us how the keys are derived: from the secret key to the address (public)
+There is no way back: can’t compute k starting from A.
+
+Wallets
+https://github.com/bitcoinbook/bitcoinbook/blob/develop/ch05.asciidoc 
+
+Wallets
+Wallet: enables the sending and receiving coins
+It holds a combination of private/public key (SK/PK)
+The public key is used to generate the address
+The private key is required to transfer values to addresses
+There are mechanisms that allow users to generate new SK from a master/seed key
+New receiving addresses are created for privacy reasons
+The coins are still managed by the same wallet!
+
+A wallet is a tool that enables the sending and receiving of coins in the Bitcoin network. 
+It manages your combination of private key (SK) and a public key (PK) and provides a simple way to initiate transactions and handle your amount of bitcoin.
+
+To enhance security and privacy, wallets often have mechanisms that allow users to generate new private keys from a master or seed key. 
+This enables the creation of new receiving addresses for each transaction, enhancing privacy by making it harder to link multiple transactions to a single identity. 
+However, it's important to note that all these addresses and coins are still managed by the same wallet.
+
+
+
+Key generation methods for wallets
+Non-deterministic (random) wallets
+a.k.a type-0 Non-deterministic wallets
+Bitcoin Core Client pre-generates 100 random private keys, more keys are generated if needed
+Obsolete! Problems: address re-usage, hard to manage, backup, and import
+Deterministic (seeded) wallets
+Keys are derived from a common seed using one-way hash functions
+The seed is combined with random data or chain code => SK
+Bitcoin wallets can be classified into two types: non-deterministic (random) wallets and deterministic (seeded) wallets.
+
+Non-deterministic wallets, also known as type-0 wallets, were used in the past but are now considered obsolete. They involved pre-generating a fixed number of random private keys;  additional keys generated if needed. 
+However, non-deterministic wallets presented problems such as address re-usage, making it challenging to manage, backup, and import the keys.
+
+In contrast, deterministic wallets offer a more efficient and secure approach. 
+Keys in deterministic wallets are derived from a common seed using one-way hash functions. The seed, combined with random data or a chain code, is used to generate the private keys (SK) deterministically.
+
+Deterministic wallets provide several advantages, including ease of management, simplified backup, and seamless key importation. 
+Moreover, by using a common seed, all keys can be derived and regenerated, ensuring consistency and convenience.
+
+
+Mnemonic codes
+A series of words that encode a random number = seed
+Mnemonic codes are sufficient to re-create the seed and recover the wallet
+Mnemonic codes are defined in BIP0039
+Bitcoin Improvement Proposal 39
+Create random sequence (128 -> 256 bits) -> seed
+Create a checksum by taking the first bits of sha256(seed)
+Add the checksum to the end of seed
+Divide the sequence into sections of 11 bits and use them to index a dictionary of 2048 pre-defined words
+Produce 12-24 words representing the mnemonic code
+https://iancoleman.io/bip39/ 
+
+Hierarchical Deterministic Wallet
+BIP0032 (https://github.com/bitcoin/bips/blob/master/bip-0032.mediawiki )
+Keys are derived in a tree structure;
+Root: is derived from a seed
+Each parent can derive a sequence of children keys
+Advantages:
+Express additional organization meaning in the tree
+a brach for incoming payments, special departments, subsidiaries
+Users can create a sequence of public keys without access to the corresponding  private keys
+Enables the use on insecure servers; 
+Public key for each transaction
+
+Wallet types
+Desktop wallets: installed on local computer
+Online wallets: run on the cloud
+Mobile
+Hardware: various devices that store the private key (e.g., USB sticks) 
+Paper: a piece of software that is used to securely generate keys which are then printed and scanned
+
+Desktop Wallets
+The environment enables complete control over funds
+Some desktop wallets offer hardware wallet support or can operate as full nodes
+
+Difficult to utilize QR codes for creating transactions
+Susceptible to bitcoin stealing (malware, viruses)
+
+https://bitcoin.org/en/wallets/desktop/windows/?step=5&platform=windows 
+
+Online (web) wallets 
+Easy to access via web browser
+Funds can potentially be recovered 
+
+Service disruptions makes it difficult to access funds
+If the wallet platform is hacked… your funds are at risk
+
+ https://binance.com 
+
+Mobile Wallets
+Portable, convenient, ideal for face-to-face transactions
+Designed to use QR codes to create quick transactions
+
+Dependency on the wallet app; updates or maintenance issues
+Loss or damage of the device may lead to loss of money
+
+https://bitcoin.org/en/wallets/mobile/android?step=5&platform=android  
+
+Hardware devices
+One of the most secure methods to store funds
+Ideal for storing large amounts of bitcoin
+
+Difficult to use compared to mobile devices
+Not designed for scanning QR codes
+Loss of device: unrecoverable funds
+
+https://bitcoin.org/en/wallets/hardware/?step=5&platform=hardware 
+
+Paper wallets
+Also secure to store funds
+Tamper resistant (physically protected)
+Perfect for giving :-)
+
+Needs QR scanning
+Loss of the paper = loss of funds
+
+Protect your wallets
+Offline wallets are more secure than online wallets
+Protection:
+Backup
+Keep up to date your wallet
+Add security layers: complex password, protect any operation by asking for the password, etc.
+Wallets can store more than one cryptocurrency
+https://www.thebalance.com/best-bitcoin-wallets-4160642
+
+Transactions
+https://github.com/bitcoinbook/bitcoinbook/blob/develop/ch06.asciidoc 
+
+Transactions
+Encode the transfer of value between participants
+They are registered on a public ledger
+Lifecycle:
+A transaction is signed = authorize to spend the funds
+Then it is broadcasted to the network
+Finally, it is verified by a mining node and included in a block which is eventually added to the blockchain
+Bitcoin transactions encode the transfer of value between participants and are recorded on a public ledger known as the blockchain. The lifecycle of a transaction involves several key steps:
+
+Signing the Transaction: To authorize the spending of funds, the transaction is digitally signed using the private key of the sender. This signature ensures the integrity and authenticity of the transaction.
+Broadcasting the Transaction: The signed transaction is then broadcasted to the Bitcoin network. This involves sharing the transaction with other participants in the network, allowing them to receive and validate it.
+Verification: Mining nodes in the network verify the transaction by confirming its validity and ensuring that the sender has sufficient funds. Once verified, the transaction is included in a block.
+
+The block containing the verified transaction is added eventually to the blockchain. 
+
+
+Creating transactions
+Transactions can be created online or offline
+For Bitcoin, they include various information:
+Version number, no of inputs, input transactions, no of outputs, output transactions, lock_time, scripts, etc.
+Transactions indicate a source of funds and a destination
+References to previous (unspend) transactions 
+If properly formed and signed -> miners execute the transfer of the funds
+For Bitcoin transactions have a fixed format, which include various information. 
+The key for understanding how Bitcoin works is to understand the transactions mechanism: whenever you spend some funds, you must indicate their source, that is, other transactions where you were the recipient; basically, it requires you to indicate precisely from where you got your crypto. The miners check that you have the amount of crypto that you want to spend so there is no fraud. They also check the signatures and the format of the transaction.
+
+
+
+Transaction structure
+Source: Mastering Bitcoin, Andreas M. Antonopoulos
+If 0 then execute immediately.
+If <500 million then the field is interpreted as block height, and it will not be executed prior to that block.
+Otherwise, it is interpreted as unix epoch timestamp and transaction is not executed before that time.
+When a Bitcoin transaction occurs, it typically involves inputs and outputs. The inputs are references to previous transaction outputs, and the outputs are the new destinations for the transferred funds.
+Besides that, there is a field for specifying a version (so that miners know which verification rules apply to this transaction format) and another field which indicates whether the transaction is processed now or at some point in the future (a delay mechanism).
+
+UTXO
+UTXO = unspent transaction output
+Indivisible chunks of bitcoin locked to a specific owner, recorded in the blockchain
+Scenario:
+Alice has UTXO1 with 30 BTC and UTXO2 with 20BTC
+Wants to send 40 BTC to address B
+She creates 1 transaction with 2 outputs (locktime can be 0): 
+No of inputs
+2
+Inputs
+UTXO1, UTXO2
+No of outputs
+2
+Outputs
+ 40 BTC -> B, 10 BTC -> Alice (address)
+UTXO are another very important concept for understanding Bitcoin transaction mechanism. 
+
+UTXOs refer to the output of a transaction that has not been used as an input in any subsequent transaction.
+By tracking the UTXOs, the miners can ensure that double spending does not occur, as each UTXO can only be spent once. 
+Additionally, UTXOs enable the verification of transaction inputs, ensuring that the spender has the authority to use the funds.
+
+Transaction outputs - details
+Transaction outputs:
+An amount of BTC denominated in satoshis
+1 BTC = 100 million satoshi
+A locking script: locks the amount by specifying the conditions to spent the output
+
+Source: Mastering Bitcoin, Andreas M. Antonopoulos
+
+Transaction inputs - details
+Transaction inputs:
+References to UTXO 
+Unlocking script: that satisfies the spending conditions set by the UTXO
+Source: Mastering Bitcoin, Andreas M. Antonopoulos
+Wallets handle transaction creation, inputs, outputs automatically.
+
+Locking and Unlocking scripts
+Bitcoin script:
+Stack-based language, “assembly”-like, Turing incomplete
+Programs = list of instructions which are processed from left to right
+OpCodes: 
+Constants (OP_0, OP_TRUE, OP_PUSHDATA1, OP_NEGATE...)
+Flow control (OP_IF, OP_VERIFY, OP_RETURN, ...)
+Stack (OP_DUP, OP_ROT, OP_SWAP, ...)
+Splice (OP_CAT), Bitwise logic (OP_INVERT, OP_EQUAL, ...)
+Arithmetic (OP_ADD, OP_BOOLAND, OP_LESSTHAN, ...)
+Crypto (OP_SHA256, OP_CHECKSIG, OP_CHECKSIGVERIFY,...)
+...
+
+Pay-to-pubkey-hash: P2PKH
+Locking script, a.k.a. scriptPubKey: 
+OP_DUP OP_HASH160 <pubKeyHash> OP_EQUALVERIFY OP_CHECKSIG
+Unlocking script, a.k.a. scriptSig: 
+<sig> <pubKey>
+
+
+Combine:
+
+
+Pay-to-pubkey-hash: unlock + lock
+Stack (stack top is on the left)
+Unlocking Script + Locking Script
+Obs.
+<sig> <pubKey> OP_DUP OP_HASH160 <pubKeyHash> OP_EQUALVERIFY OP_CHECKSIG
+scriptSig scriptPubKey
+<pubKey> <sig> 
+OP_DUP OP_HASH160 <pubKeyHash> OP_EQUALVERIFY OP_CHECKSIG
+Constants go in the stack
+<pubKey> <pubKey> <sig> 
+OP_HASH160 <pubKeyHash> OP_EQUALVERIFY OP_CHECKSIG
+Duplicated top
+<pubHash> <pubKey> <sig>
+<pubKeyHash> OP_EQUALVERIFY OP_CHECKSIG
+Top hashed
+<pubKeyHash> <pubHash> <pubKey> <sig>
+OP_EQUALVERIFY OP_CHECKSIG
+Constants go in the stack
+<pubKey> <sig>
+OP_CHECKSIG
+
+Equality of the first 2 items is checked
+true
+Done
+Signature is checked
+
+Inspect real transactions
+
+
+
+Blockcypher: https://live.blockcypher.com/btc/
+
+
+Live exploration of real transactions on the blockchain
+
+Transaction chaining	
+Transactions are linked together: UTXOs are inputs for other transactions
+Therefore, transactions depend on each other
+There is a child-parent relationship
+In the network, child may arrive before the parent
+Child is kept in a temporary pool until parent arrives
+Orphan transaction pool
+
+Transaction fees
+Fees are incentives for miners
+They are calculated based on the size of the transaction in kilobytes
+Transaction fees affect the processing priority
+Typically, wallets compute fees automatically
+Fees = Sum(Inputs) - Sum(Outputs)
+You have to include a transaction output for change
+Don’t forget to pay the fees
+
+Bibliography
+Further reading about transactions:
+	https://github.com/bitcoinbook/bitcoinbook/blob/develop/ch06.asciidoc  (Mastering Bitcoin, Andreas M. Antonopoulos)
+
+
+
+Summary
+Generalities
+Addresses & keys
+Wallets 
+Transactions
+

@@ -1,0 +1,374 @@
+Smart contracts. Solidity.
+Dr. Emanuel Onica & Dr. Andrei Arusoaie
+Faculty of Computer Science, Alexandru Ioan Cuza University of Iași
+
+What is a smart contract?
+Smart contract = program that runs on the Ethereum blockchain
+EVM: Ethereum Virtual Machine
+Smart contracts have a limited execution context:
+their own state
+the context of the transaction that calls them
+little knowledge about the recent blocks
+
+Smart contracts - Characteristics
+Deterministic programs
+Immutable: it is not worth altering a smart contract 
+Permissionless: anyone can write and deploy a smart contract
+Composability: smart contracts are public and can be thought of as APIs; so, calls to other contracts are possible
+They always terminate due to the gas limits
+Smart contracts cannot send HTTP requests by design! 
+Smart contracts have a limited maximum size (24KB - EIP170)
+
+Smart contracts - Languages
+Smart contracts are stored as EVM bytecode on the chain
+Usually, the EVM bytecode is obtained by compiling high-level code written in domain specific languages like:
+Solidity (Javascript-like)
+Vyper (Python-like)
+Yul, Yul+ (assembly-like)
+Rust (Solana, Polkadot, NEAR -- non-EVM)
+Go (HyperLedger fabric -- non-EVM)
+Cairo (StarkNet + ZK rollups -- non-EVM)
+… 
+
+Solidity - why?
+Most popular so far
+The best choice for a beginner 
+Good developer tooling
+Big community: easy to find code snippets, answers, etc.
+Contract-oriented language similar to object-oriented
+Statically typed
+Features:
+Inheritance
+Libraries
+Complex user-defined types
+
+Solidity
+Created by Gavin Wood
+https://docs.soliditylang.org/ 
+Versioning: MAJOR.MINOR.PATCH (#pragma)
+Compiler: solc
+Contract-oriented language
+In a way, smart contracts resemble microservices
+Contract execution costs: a gas-based model
+The code is visible to the public
+Anyone in the network can call functions on the smart contract
+
+Smart contract structure & small example
+Structure (all possible ingredients):
+License Identifier
+Pragma Directive
+Contract Declaration
+State Variables
+Constructor
+Functions
+Modifiers
+Events
+Fallback and Receive Functions
+Others: Imports, structs, enums, interfaces
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.28; // version
+contract Demo {
+    string private name;
+
+    constructor(string memory _initialName) 
+    {
+        name = _initialName;
+    }
+
+    function setName(string calldata _name) 
+    external 
+    {
+        name = _name;
+    }
+
+    function getName() external view 
+    returns (string memory) 
+    {
+        return name;
+    }
+}
+
+Compilation and Deployment Overview
+The Solidity compiler (e.g., solc) produces EVM bytecode!
+
+Along with the bytecode, solc produces an ABI (Application Binary Interface), describing how to interact with the contract’s functions and events.
+
+The code is deployed via a special transaction (contract creation transaction) which uploads the code and returns the contract address
+
+Contract functions are invoked by sending transactions to the contract address 
+
+
+Types in Solidity
+Value types
+Booleans, Integers, Fixed Point Numbers
+Address (+Contract types)
+Fixed-sized byte arrays
+Literals: Address, Rational and Integer, String, Unicode, Hexadecimal
+Enums, User-defined values
+Function types
+Reference types (Data location, Arrays, Structs)
+Mapping types
+
+Booleans and Integers
+Booleans (bool)
+Values: true and false
+Common Operators: !, &&, ||, ==, !=
+Integers (int and uint)
+Signed (int8 to int256) and Unsigned (uint8 to uint256)
+Comparisons: <=, <, ==, !=, >=, >
+Bitwise Operations: &, |, ^, ~
+Shift Operations: <<, >>
+Arithmetic Operations: +, -, *, /, %, **
+Since 0.8.0, checks for under/overflow by default. Unchecked arithmetic is possible with unchecked { ... }.
+
+
+Fixed-Point Numbers and Literals
+Fixed-Point Numbers (currently unsupported)
+Signed (fixedMxN) and unsigned (ufixedMxN)
+M = bits, N = decimal places.
+Example: ufixed128x18
+Integer and Rational Literals
+Integer literals: Decimal or hexadecimal (e.g., 69, 0x1A).
+Rational numbers: Literals with a decimal part or in scientific notation (e.g., 2.5, 1.2e3).
+Support for underscores for readability (e.g., 123_456).
+
+
+Adresses and Enums
+Address Types
+address: basic address type
+address payable: allows Ether transfers
+Operators: <=, <, ==, !=, >=, >
+Enumerations (enum)
+User-defined type with a fixed set of values.
+enum eyecolor {brown, blue, green}
+Enums are stored as unsigned integers starting from 0.
+
+
+Smart contract storage
+Persistent storage used for state variables.
+Stored on the blockchain and accessible across functions within the contract.
+Costly in terms of gas due to persistence.
+Examples:
+uint public integerVar; //stored on the blockchain
+string stringVar;  //stored on the blockchain
+
+
+Memory and Global variables
+Memory
+Temporary storage available only for the duration of a function call.
+Used primarily for local variables and data structures.
+Example:
+function doPureMath(uint a) private pure returns (uint) {
+    uint tmp = a + 1; // ← memory
+    return tmp + 2;
+}
+Transient:  temporary storage available only for the duration of a transaction call.
+Global variables - special variables 
+provide information about the blockchain or the current transaction
+Examples:  block.timestamp , msg.sender (of type address)
+
+
+Calldata and Stack
+Calldata
+Non-modifiable data location for function arguments in external functions.
+Used to store parameters passed by external calls.
+More gas-efficient than memory for read-only data.
+   function processData(uint[] calldata numbers) external {
+       // "numbers" --> calldata
+   }
+Stack
+The default storage for small, temporary values, used by the EVM for calculations.
+Limited size (1024 slots); used for basic operations and non-complex data storage.
+Not explicitly used by the programmer.
+
+
+Arrays
+Two types of arrays in Solidity:
+Fixed-size: Defined size during declaration (e.g., uint[5]).
+Dynamic-size: Size can change at runtime (e.g., uint[]).
+
+Memory vs. Storage:
+Memory arrays are temporary and are not modifiable after creation.
+Storage arrays are modifiable and persist in the contract’s state.
+
+
+Strings and Bytes
+String: UTF-8 encoded data, like string name = "Hello";
+
+Bytes: they are a particular type of arrays
+Two types:
+Fixed-size Bytes: bytes1 to bytes32.
+Dynamic Bytes: bytes (variable length).
+Conversions:
+bytes to bytes32 with truncation.
+string to bytes with explicit casting (bytes(name)).
+
+
+Structs
+Custom complex types
+Can contain any types, including other structs and arrays.
+struct person {
+       string name;
+       uint age;
+       bool isMarried;
+       eyecolor eyes;
+       uint[] bankAccounts; // array
+   }
+
+Mappings
+
+Key-value pairs with the syntax: 
+mapping(KeyType => ValueType).
+KeyType →  can be any primitive type.
+ValueType →  can be any type, including another mapping or array.
+Mappings are always stored in storage and cannot be iterated.
+
+
+Functions
+Ensure the interaction with the smart contract
+Types of function calls:
+internal: don’t create an EVM call
+Can be only accessed internally (within the current contract or contracts deriving from it)
+external: create an EVM call
+Part of the contract interface
+Can be called via transactions or from other contracts
+
+Modifiers: public, private, view, pure
+public: functions can be called both internally and externally.
+State variables can also be marked as public to make them accessible outside the contract.
+private: functions are only visible in the current contract.
+They are not accessible in derived contracts.
+State variables can also be marked as private to restrict visibility.
+view: indicates that the function does not modify the contract’s state.
+Commonly used for read-only functions.
+pure: specifies that the function does not read or modify the contract’s state.
+Typically used for computation-only functions.
+In a nutshell, public and external differs in terms of gas usage. The former uses more than the latter when used with large arrays of data. This is due to the fact that Solidity copies arguments to memory on a public function while external read from calldata which is cheaper than memory allocation. 
+
+public functions are called internally and externally. internal calls are executed via jumps in the code because array arguments are passed internally by pointers to memory. When the compiler generates the code for an internal function, that function expects its arguments to be located in memory. That is why public functions are allocated to memory. The optimization that happens with external is that is does not care for the internal calls.
+
+So if you know the function you create only allows for external calls, go for it. It provides performance benefits and you will save on gas.
+
+
+Solidity Docs
+https://docs.soliditylang.org/ 
+
+Life cycle - revisited
+Development 
+Typically, smart contracts are written in high level language (e.g., Solidity).
+Compilation (& Testing)
+Solidity code is compiled to EVM bytecode.
+Bytecode: compiled contract code (sequence of bytes)
+Opcode: operation codes/instr that make up the bytecode
+(https://ethereum.org/en/developers/docs/evm/opcodes )
+Deployment
+Via a contract creation transaction (empty to field)
+Execution
+Contracts are triggered by transactions, either directly or through calls from other contracts
+A transaction is a message that is sent from one account to another account (which might be the same or empty, see below). It can include binary data (which is called “payload”) and Ether.
+
+If the target account contains code, that code is executed and the payload is provided as input data.
+
+If the target account is not set (the transaction does not have a recipient or the recipient is set to null), the transaction creates a new contract. As already mentioned, the address of that contract is not the zero address but an address derived from the sender and its number of transactions sent (the “nonce”). The payload of such a contract creation transaction is taken to be EVM bytecode and executed. The output data of this execution is permanently stored as the code of the contract. This means that in order to create a contract, you do not send the actual code of the contract, but in fact code that returns that code when executed.
+
+
+Smart contract - deployment
+The address of a deployed smart contract is derived from a nonce and an originating account
+There are no keys associated with the contract!
+… in contrast with EOAs
+The contract address can be used (1) to send cryptocurrency to it or (2) to call its (visible) functions
+Once deployed the contract code cannot be changed!
+
+
+Smart contract - execution
+Contracts run only if they are called by a transaction!
+A contract can call another contract
+It is possible to have a sequence of contracts that call another contracts
+Contract execution is always initiated by an EOA 
+Contracts do not “run on the background”
+Contracts are not executed in parallel 
+They are executed by miners, not necessarily in the same time
+Recall that transactions are atomic!
+
+A simple storage contract - implementation structure
+Function modifiers
+Functions (with/without) arguments
+State variables
+Pragma declaration
+
+Remix demo 
+Compilation: Solidity code -> EVM< bytecode
+Each OPCODE in EVM consumes a fixed number of gas units
+https://ethereum.github.io/execution-specs/autoapi/ethereum/shanghai/vm/gas/index.html 
+After deployment functions can be called by anyone in the network (demo)
+Short demo (solc, Remix)!
+
+
+Case study: a bank smart contract
+A smart contract which simulates a bank:
+Users are identified by addresses
+Each address has a corresponding balance
+Users can deposit and withdraw funds
+Handle various problems (e.g., cannot withdraw more than deposited)
+Check the balance of the users
+
+Persistent Data and Constructor
+The constructor only sets the bank name
+The map is needed to store the balance
+
+Deposit
+What if the condition is not true?
+
+Find the contract balance
+When funds are sent to a function and the function does not handle msg.value properly, the funds are added to the contract balance
+If the contract does not provide functions to withdraw the funds, then the funds are locked forever!
+
+Deposit - revert
+Revert transaction if condition is false
+
+Check balance of an user
+The function only reads the storage: view
+
+Withdraw
+An address is not payable by default, i.e., it cannot receive funds 
+A conversion to payable for msg.sender is needed so that transfer works
+require is used to generate an EVM error when funds are not available
+The order of the operations is important: update the balance first and then perform the transfer 
+Here is an interesting attack which exploits the order of the operations: https://www.coindesk.com/learn/2016/06/25/understanding-the-dao-attack/
+If transfer fails, the transaction is reverted, and the balance is restored
+
+Logging with events
+Declarations
+Usage
+
+fallback and receive in practice
+receive: is executed on a call to the contract with empty calldata (e.g., transfer() or send())
+in case the receive() function is not present in the contract, the fallback() function is called
+fallback() is also called when none of the other functions match the given signature
+If none are present, the contract cannot receive Ether through regular transactions are throws an error
+You can have only one receive/fallback function per contract
+Hint: use low-level interactions in Remix to test!
+
+Destroying a contract
+You cannot change the smart contract code but you can “delete” it
+Deletion is possible only if the author of the smart contract programmed the smart contract to have this functionality
+SELFDESTRUCT (special EVM instruction)
+Erases the contract bytecode, frees the internal storage
+Gas refund - incentive to release storage on the network
+Does not remove the transaction history
+Breaks ETH principles: immutability; losses caused by calls to selfdestructed contracts
+
+Important
+Code Is Immutable and Public
+Every Operation Costs Real Money (Gas)
+You're Writing “Financial” Code By Default
+There's No "Undo" Button
+Trust Assumptions Are Inverted
+
+Summary
+Smart contracts introduction 
+EVM, compilation, deployment
+Solidity by example
+Remix IDE
+Case study (observed various features)
+TODO: advanced topics in Solidity

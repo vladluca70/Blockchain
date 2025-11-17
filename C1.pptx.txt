@@ -1,0 +1,833 @@
+Blockchain: Foundations and ApplicationsIntroduction
+
+
+
+Dr. Emanuel Onica & Dr. Andrei Arusoaie
+Faculty of Computer Science, Alexandru Ioan Cuza University of Iaşi
+1
+
+Contents
+Course overview
+
+What is blockchain?
+
+Application examples
+
+Blockchain platforms summary
+
+What isn’t blockchain?
+
+2/43
+2
+
+Course overview
+The course will cover multiple blockchain related topics.
+... but not how to get rich from crypto trading ;) 
+
+Particular focus in labs: Ethereum platform and smart contracts
+
+Curriculum overview:
+
+Blockchain basics
+
+Ethereum and smart contracts
+
+Solidity
+
+Contract patterns and verification
+
+DApps examples
+
+Bitcoin network and applications
+
+Security in blockchain
+
+Consensus in blockchain
+
+Layer 2 and other advanced architecture details
+
+Permissioned platforms: Hyperledger Fabric 
+3/43
+3
+
+Course overview
+Bibliography
+
+Books – mostly outdated, refer to these only for basic stuff:
+Mastering Ethereum: Building Smart Contracts and DApps –                                A.M. Antonopoulos, G. Wood – O’Reilly Media, 2018
+Mastering Bitcoin – A.M. Antonopoulos – O’Reilly Media, 2017
+Blockchain Applications: A Hands-On Approach – A. Bahga, V. Madisetti – VPT Publishing House, 2017
+
+Other sources (online docs, conference articles, websites):
+Solidity: https://docs.soliditylang.org/en/v0.8.30/ 
+https://blog.ethereum.org/ 
+ACM Symposium on Principles of Distributed Computing (PODC)
+ACM/IFIP International Middleware Conference
+https://www.coindesk.com/learn/
+https://vitalik.eth.limo/
+https://github.com/ethereum/execution-specs/
+https://github.com/ethereum/consensus-specs/ 
+Many, many others
+
+
+
+4/43
+
+Course overview
+Semester spans over 14 weeks: 
+At least 9 – in-person presence
+At most 5 – online: probably week 6 (invited guest for labs);      weeks 5 or 7, 8 (possible for course), 13 & 14
+
+Evaluation:
+45% course evaluation (C) 
+55% lab evaluation (L)
+Pass grade: >= 45% of total (C+L) 
+
+(C): written exam – during exam session period
+(L): midterm written test, article presentation, homework – during the 14 weeks
+
+Course team: Andrei Arusoaie & Emanuel Onica
+Lab team:       Emanuel Onica & Andrei Arusoaie
+
+
+
+5/43
+
+What is blockchain? 
+6/43
+
+What is blockchain? 
+There is no accepted universal definition.
+
+Essentially a distributed architecture capable of data storage formed of:
+
+A ledger (book of records): The data stored in the blockchain. A record represents a transaction initiated by a network participant.
+
+Blocks: Data units forming the ledger that can group multiple transactions. 
+
+Chaining method: Chronologically and securely linking of the blocks into a blockchain. 
+
+Nodes (peers): Participants in the network, typically each storing a blockchain copy (or being able to access it). 
+7/43
+
+What is blockchain? 
+There is no accepted universal definition.
+
+The architecture normally provides some specific guarantees:
+
+Decentralized trust: Network participants work together for validating transactions, without a central authority, and the platform tolerates individual failures. 
+
+Transparency: Transactions are visible and trackable in the blockchain. 
+
+Immutability: Once a transaction has been validated and appended in the blockchain, it cannot be changed or deleted. 
+
+8/43
+
+What is blockchain? - A bit of history
+How did this start?
+
+„Bitcoin: A Peer-to-Peer Electronic Cash System” posted on October 31st, 2008 on a cryptography mailing list
+
+Target: a cryptocurrency for conducting financial transactions with no trusted third party
+
+Author: Satoshi Nakamoto still remains unknown
+
+Open source released and first transaction conducted in January 2009
+
+9/43
+
+What is blockchain? – A bit of history
+How did this start?
+
+Most concepts found in previous academic literature
+
+Linked timestamped records (Haber & Stornetta ‘97, Benaloh & de Mare ‘91)
+
+Consensus:
+BFT (Lamport et al. ‘82), PBFT (Castro & Liskov ‘99)
+PoW for Sybil tolerance (Dwork & Naor ‘92, Douceur ‘02), hashcash for PoW (Back ‘97)
+
+Main Bitcoin contribution: linking all needed background and incentivizing Proof-of-Work 
+
+What do all these mean and why do we need them?
+
+Figure source: Bitcoin’s Academic Pedigree (A. Narayanan,  J. Clark) ACM Queue, Vol. 15, Issue 4
+10/43
+
+What is blockchain?
+Let’s stick for a while to cryptocurrencies
+
+A normal currency requires trust offered by a bank (central point). This can guarantee for:
+
+
+Validity of money
+
+Value of money
+
+Transactions validity
+
+(The role of blockchain in providing actual value for a cryptocurrency is more of an economics lecture matter, but we might touch it slightly.)
+
+
+11/43
+
+What is blockchain?
+Let’s stick for a while to cryptocurrencies
+
+Assume you buy your first „crypto money” (e.g., using some crypto exchange like bitstamp.net)
+
+Now you want to perform cryptocurrency transactions without the presence of a bank
+
+You still need a common base of trust
+Ownership of money is guaranteed by previous transactions
+Previous transactions must be verifiable
+Nobody should be able to tamper with these
+
+
+
+
+12/43
+
+How does the blockchain architecture provide the needed trust? 
+Time for some cryptography basics recap
+
+Symmetric encryption:
+
+
+
+
+
+
+
+
+Public key (asymmetric) encryption:
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+What is blockchain? (quick crypto primer)
+13/43
+
+What is blockchain? (quick crypto primer)
+Time for some cryptography basics recap
+
+Digital signatures
+
+
+
+
+
+14/43
+
+What is blockchain? – The trust essentials
+How does the blockchain architecture provide the needed trust?
+
+Each blockchain user has a public/private key pair
+The public key has also the role to identify the user
+
+In essence, when user A creates a transaction to pay user B:
+A includes reference to previous transactions towards A that provided the money to be sent 
+A includes the public key of destination B 
+A signs the formed transaction with the private key and submits it to the blockchain
+Transaction data can be verified with A’s public key
+This proves that A owns the money (transaction value)
+This proves that the money are valid (by tracking back the source transactions)
+
+
+
+
+15/43
+
+What is blockchain? – The trust essentials
+How does the blockchain architecture provide the needed trust?
+
+
+
+
+
+
+
+
+
+
+
+Such linking can prove to B that A owned the money sent...
+But it cannot prove that A didn’t send the same money to C!
+The double spending problem: here comes the blockchain
+
+
+
+
+
+
+
+
+
+
+
+Figure source: Bitcoin: A Peer-to-Peer Electronic Cash System (S. Nakamoto), 2009
+16/43
+
+What is blockchain?
+How does the blockchain architecture provide the needed trust?
+
+Transactions are grouped in blocks
+
+First key element – a cryptographic hash function:
+maps data of arbitrary size to a fixed length digest
+deterministic and quick to compute
+collision resistant: hard to find two inputs with same output
+one-way: intractable to find the input for a given output
+examples: SHA-2 family, SHA-3 (Keccak) family, etc.
+
+Each block in a blockchain includes a hash digest over its contents
+Modifying any field in a block would change the hash digest
+
+This looks useful for preserving the block integrity, i.e., prevents changing a transaction’s recipient, but... 
+It does not prevent the double spending (what if two actual different included transactions spend the same money)
+17/43
+
+What is blockchain? – The trust essentials
+Second key element – unique time ordering of transaction blocks 
+    (this is the „chain” of linked timestamp records)
+
+In essence, the structure of the blocks looks like this:
+
+
+
+
+
+
+
+
+
+
+Each block includes a timestamp/order info of the block
+Each block includes the hash of the previous block
+Timestamp/ordering proves that a transaction did exist at a previous time
+Each new hash in a new block re-inforces info in all previous blocks
+     (changing some previous block info will result in a complete hash chain change)
+
+This can be used to reject a second transaction spending the same money. But...
+This still does not completely prevent the double spending...
+18/43
+
+What is blockchain? – The trust essentials
+
+Blocks are added to the chain by peers, who agree on each new block
+
+Each peer stores (can access) a consistent blockchain copy
+
+Peers can verify previous transactions and reject invalid ones
+   (i.e., reject sending money to C that were previously sent to B)
+
+We have one single blockchain 
+   (i.e., no next concurrent blocks including same payment to B and C)
+
+But an attacker could still try to change the blockchain!
+Alters the blockchain by modifying a transaction, the block hash, and all following blocks
+Injects a majority of fake peers in the system holding the altered copy
+    (Sybil attack)
+19/43
+
+What is blockchain? – The trust essentials
+Third key element: a safe mechanism for confirming a new block
+
+
+
+
+
+
+
+
+
+
+Injecting fake peers power ≠ Injecting fake peers mining power
+Changing a block inflicts change in all following hash-chained blocks 
+Therefore, changing a block requires re-mining all blocks until the last one
+Hard to catch up with all honest peers that work for adding a new block
+PoW is not the only solution, we’ll talk about Proof-of-Stake (PoS) in next lectures
+First solution in blockchains - Proof-of-Work (PoW): peers must mine - perform some hard computational puzzle to propose a new block for inclusion in blockchain
+
+In essence:
+When a new block is proposed by a peer, the block hash is required to have the value in a particular range (e.g., starting with k zero digits) 
+Peers keep trying different nonce values until the desired hash output is obtained – must be hard but not impossible 
+
+
+
+20/43
+
+What is blockchain? – The key ingredient
+One final issue: why would a peer take the effort to mine a block? 
+After all not all peers mine (you can use the blockchain just to perform transactions)
+Incentives: successful peers are rewarded when obtaining the right to propose a new block
+
+
+
+
+
+
+
+This theoretically, and until now also practically, motivates more honest peers (honest mining power) on getting the job done than the power an attacker could amass (should be less than 51%)
+
+
+
+
+21/43
+
+What is blockchain? – New consensus paradigm
+The benefit of the new block proposal mechanism: consensus 
+
+
+
+
+
+
+The node meeting the conditions for proposing a new block, e.g., finding the PoW, broadcasts the block to all nodes
+
+Nodes agree on, confirm and „chain” the new block, if (in essence):
+all included transactions verify as valid (no double spending)
+previous latest chained block hash is correct
+current block verifies the consensus condition, e.g. the PoW hash value
+
+Nodes start searching, e.g., „mining”, for the next block after
+
+Note: consensus mechanisms might differ, but the base principle is similar
+
+
+
+
+22/43
+
+What is blockchain? – New consensus paradigm
+What if two nodes find the PoW for a mined block simultaneously?
+    (block fork)
+
+A typically used solution - the longest chain wins:
+a miner will start working on the next block based on the latest confirmed
+if a „second latest” valid block is received this is kept on hold
+eventually some miner will finish faster the PoW based on his „latest” block fork and broadcast the new head of chain
+miners working over the other „latest” block fork will stop their work, discard their fork and switch to the block on hold and the new head
+
+Difficulty of proof-of work ensures that finding PoW simultaneously happens rarely
+i.e., in Bitcoin one-block fork typically not more than once/week, two-blocks fork much rarely
+
+Note: the above is valid as quick intro for a PoW based consensus; other consensus variations we’ll be discussed in future lectures
+
+
+
+
+
+
+
+23/43
+
+What is blockchain?
+
+
+
+DEMO
+https://andersbrownworth.com/blockchain/ 
+
+
+
+
+
+
+24/43
+
+What is blockchain? – The energy issue
+Isn’t proof-of work costly... ?
+
+
+
+
+
+
+
+25/43
+
+What is blockchain? – The energy issue
+
+
+
+
+
+
+
+Figure source: digiconomist.net
+26/43
+
+What is blockchain? – The energy issue
+Isn’t proof-of work costly... ?
+One reason why Ethereum switched to proof-of-stake (PoS) 
+
+
+
+
+
+
+
+27/43
+
+What is blockchain? – The energy issue
+Isn’t proof-of work costly... ?
+Previous PoW vs. current PoS estimated Ethereum footprints
+
+
+
+
+
+
+Figure source: digiconomist.net
+28/43
+
+What is blockchain? – The energy issue
+Isn’t proof-of work costly... ?
+
+
+
+
+
+
+
+Figure source: yearbook.enerdata.net
+29/43
+
+What is blockchain? – The energy issue
+The proof-of work is costly but it’s a still used simple & safe solution.
+It was the first blockchain consensus mechanism.
+Current trends lean towards more economical alternatives.
+
+In essence, PoW applies to permissionless (also referred as public) blockchain architectures where peers can freely join and leave
+
+Alternatives to proof-of-work: 
+proof-of-stake 
+proof-of-authority 
+proof-of-space/time 
+and others
+
+More to be discussed in future lectures
+
+
+
+
+
+
+
+
+
+
+30/43
+
+What is blockchain? – Permissioned variation
+
+Permissioned blockchain architectures:
+An access control layer is implemented to permit access to the blockchain:
+Knowledge of all participating peers is available at all times
+This typically implies some level of centralization
+Injecting fake peers is not possible, therefore PoW is typically not needed
+Malicious peers can still try to tamper blocks and consensus is still needed
+More economic BFT-tolerant measures can be implemented
+However, typically these do not scale well on large numbers of peers
+
+More also to be discussed in future lectures
+
+
+
+
+
+
+
+
+
+
+
+31/43
+
+Application examples
+
+We mostly discussed blockchain from the perspective of a cryptocurrency – i.e., using transactions to send money
+
+However, a record in the ledger could also hold something else and a transaction could express also other interaction between peers
+
+The great advantage of blockchain: 
+    It provides a decentralized common base of trust and immutability
+
+So, what could that be useful for?
+
+
+
+
+
+
+
+
+
+
+
+32/43
+
+Application examples
+Too many use cases to count in 2018 (now even more):
+
+
+
+
+
+
+
+
+
+
+
+Figure source: medium.com (M.G.Zago), 2018
+33/43
+
+Application examples
+FinTech:
+Currency transactions (we already talked about this)
+Insurance claims and settlements
+Trading stocks, derivatives or other investment transactions
+Crowdfunding
+many others
+
+Internet-of-Things:
+Smart locks (renting objects without centralized payment – slock.it)
+Smart parking (using smart meters without centralized payment)
+Smart applications for connected vehicles
+many other smart stuff
+
+
+
+
+
+
+
+
+
+
+
+34/43
+34
+
+Application examples
+Industry and manufacturing:
+Machine maintenance and diagnostics (e.g., transactions for part or consumables replacement)
+Supply chain tracking (registry of products and tracking their possession while transferred)
+Supplier reputation tracking (e.g., issuing seller ratings via transactions when deliveries are confirmed)
+many others
+
+Records, identities and healthcare:
+Automobile records (tracking multiple owners)
+Land registry (tracking multiple owners)
+Electronic health records (tracking patient’s history)
+many others
+
+
+
+
+
+
+
+
+
+
+
+
+35/43
+
+Application examples
+
+
+
+
+
+
+
+
+
+
+
+
+
+Government tracker – 203 record counts in 2023 (source: airtable.com) 
+Many use cases rely on smart contracts (we’ll discuss these in a future course)
+Note: all these and previous are examples of how blockchain is used (or suggested to be used) not necessarily on how blockchain should be used
+
+
+
+
+
+
+
+
+
+
+
+36/43
+
+Application examples
+37/43
+Figure source: dappradar.com
+
+Blockchain platforms summary
+What blockchain platforms are out there?
+
+
+
+
+
+
+
+
+
+
+Yet again, too many to count... 
+                                  Figure source: dappradar.com 
+38/43
+
+Blockchain platforms summary
+Probably most representative:
+
+Cryptocurrencies – permissionless: Bitcoin
+We already covered a bit of this
+More in a future lecture
+
+Various apps – permissionless: Ethereum
+Relies on a specific language (Solidity)
+Switched from PoW to PoS in 2022
+Has also a currency attached – ETH
+The focus for the first weeks of this course
+
+Various apps – permissioned: Hyperledger Fabric
+Uses common languages (Go, JS)
+Part of a blockchain umbrella of platforms
+Developed by Linux Foundation
+We’ll briefly cover this in some later course
+
+
+
+
+
+
+
+
+
+
+
+39/43
+
+What isn’t blockchain?
+Remember the note a couple slides ago on how blockchain should be used ;) :
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure source: Do You Need a Blockchain (K. Wüst, A. Gervais), 2017
+40/43
+
+What isn’t blockchain?
+Many cases of blockchain overuse just due to hype/marketing purpose
+
+Blockchain isn’t a distributed database:
+often enough for what is needed 
+better performance and scalability
+examples: Cassandra, HBase, MongoDB, others 
+
+Blockchain isn’t a „smart” solution by default. Example:
+the new smart IoT-supply-chain-management ACME startup collects distributed sensor measurements in a blockchain for immutable tamper proof monitoring of suppliers
+a user of the system can hold his suppliers accountable for improper transportation
+a freezer truck use case: intended vs. applied (= cheaper to cool a fridge in the truck)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Example and figure source: Do You Need a Blockchain (K. Wüst, A. Gervais), 2017
+41/43
+
+Lots left to explore...
+
+
+
+
+
+
+
+
+https://blockchain.com/explorer 
+42/43
+42
+
+Questions
+
+
+
+
+
+
+
+
+43/43
+In order to have a decentralised database, you need to have security. In order to have security, you need to - you need to have incentives.
+
+			Vitalik Buterin
+43
